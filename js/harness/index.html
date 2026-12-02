@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>picturekit harness</title>
+    <style>
+      :root {
+        --color-accent: hsl(0 0% 96%); --color-border: hsl(0 0% 90%); --color-card: hsl(0 0% 100%);
+        --color-card-foreground: hsl(0 0% 9%); --color-foreground: hsl(0 0% 9%); --color-input: hsl(0 0% 58.04%);
+        --color-muted-foreground: hsl(0 0% 40%); --color-primary: hsl(0 0% 9%); --color-ring: hsl(0 0% 9%);
+        --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --font-sm: 0.875rem; --font-base: 1rem; --font-lg: 1.125rem;
+        --radius-sm: 4px; --radius-md: 8px; --space-xl: 32px;
+        color-scheme: light;
+      }
+      .dark {
+        --color-accent: hsl(0 0% 14%); --color-border: hsl(0 0% 18%); --color-card: hsl(0 0% 10%);
+        --color-card-foreground: hsl(0 0% 95%); --color-foreground: hsl(0 0% 95%); --color-input: hsl(0 0% 40%);
+        --color-muted-foreground: hsl(0 0% 64%); --color-primary: hsl(0 0% 95%); --color-ring: hsl(0 0% 70%);
+        color-scheme: dark;
+      }
+      body { margin: 0; font-family: var(--font-sans); background: var(--color-card); color: var(--color-foreground); }
+      .harness-closed { display: grid; place-items: center; min-height: 100vh; }
+      .harness-destructive { color: var(--color-destructive, #dc2626); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

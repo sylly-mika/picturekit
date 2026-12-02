@@ -1,0 +1,231 @@
+# picturekit
+
+picturekit is a picture editor for web apps. It has two halves, released
+together under one version:
+
+- **npm** `@sylly-mika/picturekit`: the React editor dialog.
+- **Go** `github.com/sylly-mika/picturekit`: the edit settings, their checks
+  and the server-side rendering of an edited picture.
+
+The browser preview and the Go render agree: both run the shared cases in
+`testdata/parity-v1.json`, and `testdata/golden-v1.json` holds the exact Go
+render of every case, so a saved setting keeps rendering the same picture.
+
+Status: pre-1.0. The API may change between minor versions.
+
+## Install
+
+Each app pins one exact version of both halves.
+
+Go:
+
+```sh
+go get github.com/sylly-mika/picturekit@v0.1.0
+```
+
+`go.mod` then requires exactly that version:
+
+```
+require github.com/sylly-mika/picturekit v0.1.0
+```
+
+npm, from the tarball on the GitHub release (no registry, no token):
+
+```sh
+npm install --save-exact https://github.com/sylly-mika/picturekit/releases/download/v0.1.0/sylly-mika-picturekit-0.1.0.tgz
+```
+
+`package.json` then names that URL, and `package-lock.json` keeps it as the
+entry's `resolved` URL with its `integrity`. The package needs `react` and
+`react-dom` `^19.2.7` and installs nothing else.
+
+## Upgrading
+
+An upgrade is one pull request in each app:
+
+1. Read `CHANGELOG.md` from your version up to the new one. Each entry has
+   `npm:` lines for the package and `go:` lines for the module.
+2. Go: `go get github.com/sylly-mika/picturekit@vX.Y.Z`, then `go mod tidy`.
+   The pull request changes the `require` line and the module's two `go.sum`
+   lines (`h1:` and `/go.mod`).
+3. npm: run the `npm install --save-exact` line above with the new version in
+   both places of the URL. The pull request changes the URL in `package.json`
+   and the kit entry's `version`, `resolved` and `integrity` in
+   `package-lock.json`.
+4. Run the app's checks, then merge.
+
+Versions are semver `vMAJOR.MINOR.PATCH`. The git tag is the Go version, and
+`js/package.json` holds the same number without the `v`. Until 1.0 a minor
+release may break the API. A change to the picture a saved setting renders is
+breaking at any version.
+
+## Working on the kit with an app
+
+Link a local checkout of the kit while you work, and never commit the link.
+
+- npm: in the kit, run `cd js && npm run build && npm link`; in the app, run
+  `npm link @sylly-mika/picturekit`. Run `npm run build` in the kit after each
+  change. Before you commit in the app, run `npm unlink @sylly-mika/picturekit`
+  and `npm ci`, so the lock again resolves the release tarball.
+- Go: in the app, run `go work init . <path to your kit checkout>`. Keep
+  `go.work` and `go.work.sum` out of git (list them in `.git/info/exclude`),
+  and build what you commit with `GOWORK=off`, so `go.mod` alone resolves the
+  pinned version.
+
+Never commit a `file:`, `link:` or path version in `package.json`, a lock entry
+with `"link": true`, a `go.work`, a `go.work.sum` or a `replace` line in
+`go.mod`.
+
+## Using the editor
+
+```tsx
+import { PictureEditor } from "@sylly-mika/picturekit";
+
+<PictureEditor
+  picture={picture}
+  api={api}
+  kinds={kinds}
+  places={places}
+  canWrite={canWrite}
+  renditions={renditions}
+  save={(patch) => savePicture(picture.id, patch)}
+  onKind={(kind) => changeKind(picture.id, kind)}
+  onClose={close}
+/>
+```
+
+`dist/index.js` starts with `"use client";`, so a server component file may
+import the package too.
+
+| prop | what it is |
+|---|---|
+| `picture` | the `PictureRecord`: the saved settings plus `id`, `revision`, `content_sha256`, `width`, `height`, `orientation`, `media_type`, `kind`, `edit_source_ready` and `renditions_state` |
+| `api` | the `PictureSourceApi`: `get(id)` loads the record again, `download(id, width?, editSource?)` gives a `PictureLink` to the picture or its edit source |
+| `kinds` | the `PictureKind` list: each kind's label, guidance, minimum size, aspect, background, media types and byte limit |
+| `places` | the `PicturePlace` list: where the app shows the picture, each with its size and a `cover` or `contain` fit |
+| `canWrite` | `false` opens the editor read-only |
+| `renditions` | the app's renditions state after a save: `pending`, `ready`, `failed` or `null` |
+| `save(patch)` | saves a `PictureSettingsPatch` that holds only the changed fields |
+| `onKind(kind)` | changes the picture's kind |
+| `onClose()` | closes the editor; with unsaved changes the editor asks first |
+| `details` | optional content for the Details panel; inside it, the kit's classes `pk-field` (label), `pk-input` (text input) and `pk-button` (button) match the editor's controls |
+| `messages` | optional text, see Text |
+| `initialMode` | optional `simple` or `advanced`; wins over the remembered mode when the editor opens |
+| `nonce` | optional CSP nonce for the editor's one `<style>` element |
+
+Keys pressed in portalled host content do not reach the editor.
+
+`save` and `onKind` resolve to a `PictureSaveResult`: `{ ok: true, picture }`
+with the saved record, or `{ ok: false, status, message }` where `status` is
+`0` (no answer), `400`, `401`, `403`, `404` or `422` and `message` is the
+sentence for the user.
+
+## Modes
+
+The header toggle switches between Simple and Advanced. Simple shows one
+panel with the everyday controls. Advanced adds the tool strip (Crop, Adjust,
+Background), the zoom buttons, the focus section, the kind select, the flip
+control and the exact controls. Switching keeps the draft, the undo history,
+the zoom, the pan and the open tool, and a control the mode hides never
+changes a value.
+
+The choice is remembered per browser in `localStorage` under `picturekit.mode`
+(`simple` or `advanced`; `simple` when the value is absent or unreadable).
+`initialMode` wins over it when the editor opens.
+
+## Checks
+
+Checks are the editor's checks of the draft before saving; the server checks
+the picture again when it saves.
+
+## Background
+
+A whitened picture is flattened onto white, and its feather is measured from
+the detected background colour. The tolerance is a whole number from 4 to 64:
+a percent maps to the nearest whole value, so a typed 1% may show back as 2%.
+
+## Styles
+
+The editor calls `usePicturekitStyles(nonce)` itself. The hook puts one
+`<style>` element, marked `data-picturekit-styles`, at the start of
+`document.head`, once per page, with the `nonce` when given. The rules sit in
+the CSS layer `picturekit` and use zero-specificity `:where()` selectors on
+`pk-` class names, so any app rule wins. The package ships no `.css` file.
+
+The editor reads these app CSS variables, each with a built-in fallback, and
+defines none of them:
+
+- `--button-md-height`
+- `--color-accent`
+- `--color-border`
+- `--color-card`
+- `--color-card-foreground`
+- `--color-destructive`
+- `--color-foreground`
+- `--color-muted-foreground`
+- `--color-primary`
+- `--color-primary-foreground`
+- `--color-ring`
+- `--color-success`
+- `--font-sans`
+- `--font-sm`
+- `--hit-target-min`
+- `--radius-md`
+- `--radius-sm`
+
+Each fallback is set where the component that reads the variable is styled,
+and the fallbacks that depend on the scheme use `light-dark()`. The editor is portalled to `document.body`, so a dark theme's
+`color-scheme: dark` goes on `html` or `body`.
+
+The picture stage's surround, the checkerboard and the crop colours are the
+kit's own and do not follow the app's theme; the always-dark stage toolbar sets its own.
+
+## Text
+
+The editor's English text is `defaultPictureMessages`, a flat object of keys.
+Pass `messages`, a `Partial<PictureMessages>`, to replace any key; keys you
+leave out keep the English. Keep a key's `{name}` placeholders, such as
+`{width}` and `{height}`, in your text: the editor fills them in.
+
+## API
+
+npm, `@sylly-mika/picturekit`:
+
+- Editor: `PictureEditor`, `usePicturekitStyles`, `defaultPictureMessages`.
+- Core, for apps that render or poll on their own: `DEFAULT_EDIT`,
+  `UNDO_DEPTH`, `editDraftReducer`, `fromMedia`, `isDirty`, `toPatch`,
+  `renderEdit`, `previewEdit`, `PREVIEW_MAX_SIDE`, `useEditSource`,
+  `EDIT_SOURCE_POLL_INTERVAL_MS`, `EDIT_SOURCE_POLL_LIMIT`.
+- Types: `PictureEditorProps`, `PictureRecord`, `PictureSettings`,
+  `PictureSettingsPatch`, `PictureCrop`, `PictureRotation`, `PictureKind`,
+  `PictureKindName`, `PictureLink`, `PictureSourceApi`, `PicturePlace`,
+  `PictureSaveResult`, `PictureMessages`, `EditorMode`.
+
+Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
+
+- Rendering: `Edit`, `Render`, `Upright`, `ReadJPEGOrientation`, `Rotate`,
+  `Flip`, `Crop`, `Straighten`, `StraightenFrame`, `Tone`, `ToneLUT`, `Whiten`,
+  `IsPlainBackground`, `HasAlpha`.
+- Renditions: `RenditionWidths`, `RenditionSteps`, `MaxRenditionWidth`,
+  `Resize`, `EncodeWebP`, `EncodeWebPAt`, `WebPQuality`, `DecodeWebP`.
+  `EncodeWebP` uses the system libwebp when it is there and the built-in WASM
+  encoder otherwise; build with `-tags nodynamic` to always use the WASM
+  encoder, which gives the same bytes on every machine.
+- Checks on saved values: `ValidRotation`, `ValidStraighten`, `ValidFocal`,
+  `ValidBrightness`, `ValidContrast`, `ValidWhitenTolerance`, `ValidCropSize`,
+  `CropFits`, `CropBox`, `FrameOf`, `MaxPixels`, `MinCropSide`. Each check
+  answers true or false; the app keeps its own refusal text.
+
+## Releasing
+
+1. Set `version` in `js/package.json` to `X.Y.Z`.
+2. Add `## vX.Y.Z` at the top of `CHANGELOG.md`, with `npm:` and `go:` lines.
+3. Change the version in this README's install lines.
+4. `go test ./...` checks that the three agree.
+5. Merge to `main`, then push the tag `vX.Y.Z`. The release workflow refuses a
+   tag that differs from the package version, checks and packs the package,
+   and attaches `sylly-mika-picturekit-X.Y.Z.tgz` to the GitHub release.
+
+## License
+
+MIT, see `LICENSE`.

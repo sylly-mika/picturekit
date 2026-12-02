@@ -1,0 +1,88 @@
+package picturekit
+
+import (
+	"image"
+
+	"golang.org/x/image/draw"
+)
+
+// MaxRenditionWidth is the widest rendition made; wider sources are not upscaled or kept at full size.
+const MaxRenditionWidth = 1920
+
+// RenditionSteps are the fixed widths every rendition set starts from.
+var RenditionSteps = []int{160, 480, 960, 1920}
+
+// WebPQuality is the lossy quality every rendition is encoded at.
+const WebPQuality = 80
+
+// RenditionWidths returns the widths to make for a source of the given width, ascending and never above it.
+func RenditionWidths(width int) []int {
+	if width < 1 {
+		return nil
+	}
+	var out []int
+	for _, s := range RenditionSteps {
+		if s <= width {
+			out = append(out, s)
+		}
+	}
+	if width < MaxRenditionWidth && (len(out) == 0 || out[len(out)-1] != width) {
+		out = append(out, width)
+	}
+	return out
+}
+
+// Resize returns src scaled to the given width, keeping its aspect ratio; a width above the source's width returns a copy at the source size.
+func Resize(src image.Image, width int) *image.NRGBA {
+	sw, sh := src.Bounds().Dx(), src.Bounds().Dy()
+	if sw < 1 || sh < 1 {
+		panic("imaging: resize source must be at least 1x1")
+	}
+	if width < 1 {
+		panic("imaging: resize width must be at least 1")
+	}
+	if width > sw {
+		width = sw
+	}
+	h := (sh*width + sw/2) / sw
+	if h < 1 {
+		h = 1
+	}
+	var halved image.Image = src
+	for halved.Bounds().Dx() >= 2*width {
+		halved = halve(halved)
+	}
+	dst := image.NewNRGBA(image.Rect(0, 0, width, h))
+	draw.CatmullRom.Scale(dst, dst.Bounds(), halved, halved.Bounds(), draw.Src, nil)
+	return dst
+}
+
+func halve(src image.Image) *image.NRGBA {
+	b := src.Bounds()
+	w, h := (b.Dx()+1)/2, (b.Dy()+1)/2
+	dst := image.NewNRGBA(image.Rect(0, 0, w, h))
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			var r, g, bl, a uint64
+			for sy := 2 * y; sy < min(2*y+2, b.Dy()); sy++ {
+				for sx := 2 * x; sx < min(2*x+2, b.Dx()); sx++ {
+					cr, cg, cb, ca := src.At(b.Min.X+sx, b.Min.Y+sy).RGBA()
+					r += uint64(cr)
+					g += uint64(cg)
+					bl += uint64(cb)
+					a += uint64(ca)
+				}
+			}
+			if a == 0 {
+				continue
+			}
+			n := uint64(min(2*y+2, b.Dy())-2*y) * uint64(min(2*x+2, b.Dx())-2*x)
+			o := dst.PixOffset(x, y)
+			dst.Pix[o+0] = uint8((r * 0xffff / a) >> 8)
+			dst.Pix[o+1] = uint8((g * 0xffff / a) >> 8)
+			dst.Pix[o+2] = uint8((bl * 0xffff / a) >> 8)
+			dst.Pix[o+3] = uint8((a / n) >> 8)
+		}
+	}
+	return dst
+}
