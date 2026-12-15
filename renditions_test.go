@@ -347,6 +347,7 @@ func TestMakeRenditionsRefusesBeforeStoringAnything(t *testing.T) {
 		{name: "webp listed twice", src: renditionsSource(100, 50), store: true, opts: imaging.RenditionOptions{Formats: []imaging.RenditionFormat{imaging.FormatWebP, imaging.FormatJPEG, imaging.FormatWebP}}, text: `picturekit: make renditions: format "webp" listed twice`},
 		{name: "avif listed twice", src: renditionsSource(100, 50), store: true, opts: imaging.RenditionOptions{Formats: []imaging.RenditionFormat{imaging.FormatAVIF, imaging.FormatAVIF}}, text: `picturekit: make renditions: format "avif" listed twice`},
 		{name: "avif without an encoder", src: renditionsSource(100, 50), store: true, opts: imaging.RenditionOptions{Formats: []imaging.RenditionFormat{imaging.FormatAVIF}}, text: `picturekit: no encoder for this rendition format: "avif"`, noEnc: true},
+		{name: "avif with a nil encoder", src: renditionsSource(100, 50), store: true, opts: imaging.RenditionOptions{Formats: []imaging.RenditionFormat{imaging.FormatAVIF}, Encode: map[imaging.RenditionFormat]func(io.Writer, image.Image) error{imaging.FormatAVIF: nil}}, text: `picturekit: no encoder for this rendition format: "avif"`, noEnc: true},
 		{name: "png after webp", src: renditionsSource(100, 50), store: true, opts: imaging.RenditionOptions{Formats: []imaging.RenditionFormat{imaging.FormatWebP, "png"}}, text: `picturekit: no encoder for this rendition format: "png"`, noEnc: true},
 	}
 	for _, c := range cases {
