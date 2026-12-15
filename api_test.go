@@ -69,10 +69,13 @@ func exportedNames(t *testing.T) []string {
 
 func TestTheExportedNamesAreExactlyThePublicAPI(t *testing.T) {
 	want := []string{
-		"Crop", "CropBox", "CropFits", "DecodeWebP", "Edit", "EncodeWebP", "EncodeWebPAt",
-		"Flip", "FrameOf", "HasAlpha", "IsPlainBackground", "MaxPixels", "MaxRenditionWidth",
-		"MinCropSide", "ReadJPEGOrientation", "Render", "RenditionSteps", "RenditionWidths",
-		"Resize", "Rotate", "Straighten", "StraightenFrame", "Tone", "ToneLUT", "Upright",
+		"Crop", "CropBox", "CropFits", "DecodeWebP", "Edit", "EncodeJPEG", "EncodeWebP",
+		"EncodeWebPAt", "ErrNoEncoder", "Flip", "FormatAVIF", "FormatJPEG", "FormatWebP",
+		"FrameOf", "HasAlpha", "IsPlainBackground", "JPEGQuality", "MakeRenditions",
+		"MaxPixels", "MaxRenditionWidth", "MinCropSide", "PickRendition", "ReadJPEGOrientation",
+		"Render", "Rendition", "RenditionFormat", "RenditionOptions", "RenditionSteps",
+		"RenditionStore", "RenditionWidths", "Resize", "Rotate", "Straighten", "StraightenFrame",
+		"Tone", "ToneLUT", "Upright",
 		"ValidBrightness", "ValidContrast", "ValidCropSize", "ValidFocal", "ValidRotation",
 		"ValidStraighten", "ValidWhitenTolerance", "WebPQuality", "Whiten",
 	}

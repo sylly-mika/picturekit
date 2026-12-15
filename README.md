@@ -206,11 +206,24 @@ Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
 - Rendering: `Edit`, `Render`, `Upright`, `ReadJPEGOrientation`, `Rotate`,
   `Flip`, `Crop`, `Straighten`, `StraightenFrame`, `Tone`, `ToneLUT`, `Whiten`,
   `IsPlainBackground`, `HasAlpha`.
-- Renditions: `RenditionWidths`, `RenditionSteps`, `MaxRenditionWidth`,
-  `Resize`, `EncodeWebP`, `EncodeWebPAt`, `WebPQuality`, `DecodeWebP`.
+- Renditions: `RenditionWidths`, `PickRendition`, `RenditionSteps`,
+  `MaxRenditionWidth`, `Resize`, `EncodeWebP`, `EncodeWebPAt`, `WebPQuality`,
+  `DecodeWebP`, `EncodeJPEG`, `JPEGQuality`, `RenditionFormat`, `FormatWebP`,
+  `FormatJPEG`, `FormatAVIF`.
   `EncodeWebP` uses the system libwebp when it is there and the built-in WASM
   encoder otherwise; build with `-tags nodynamic` to always use the WASM
-  encoder, which gives the same bytes on every machine.
+  encoder, which gives the same bytes on every machine. `EncodeJPEG` is pure Go
+  and writes a JPEG at `JPEGQuality` with no metadata; it flattens transparency
+  on white, because JPEG has no alpha. `RenditionFormat` names the formats an
+  app stores: `webp` for `FormatWebP`, `jpg` for `FormatJPEG`. `FormatAVIF`
+  (`avif`) only reserves a name: this release has no AVIF encoder.
+  The picker takes the widths an app has stored and the width it wants, and
+  answers the smallest stored width at least that wide, else the widest.
+- Making renditions: `MakeRenditions` renders the `RenditionWidths` of a
+  picture, encodes each width in the formats of `RenditionOptions` and hands
+  every encoded picture and its `Rendition` record to a `RenditionStore`. A
+  format with no encoder returns `ErrNoEncoder`. It reads no EXIF: turn the
+  picture with `Upright` first.
 - Checks on saved values: `ValidRotation`, `ValidStraighten`, `ValidFocal`,
   `ValidBrightness`, `ValidContrast`, `ValidWhitenTolerance`, `ValidCropSize`,
   `CropFits`, `CropBox`, `FrameOf`, `MaxPixels`, `MinCropSide`. Each check

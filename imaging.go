@@ -15,6 +15,18 @@ var RenditionSteps = []int{160, 480, 960, 1920}
 // WebPQuality is the lossy quality every rendition is encoded at.
 const WebPQuality = 80
 
+// RenditionFormat names a stored rendition format; its value is the file extension and the name an app keeps for it.
+type RenditionFormat string
+
+const (
+	// FormatWebP is lossy WebP, made by EncodeWebP.
+	FormatWebP RenditionFormat = "webp"
+	// FormatJPEG is JPEG, made by EncodeJPEG.
+	FormatJPEG RenditionFormat = "jpg"
+	// FormatAVIF names AVIF; this release has no AVIF encoder.
+	FormatAVIF RenditionFormat = "avif"
+)
+
 // RenditionWidths returns the widths to make for a source of the given width, ascending and never above it.
 func RenditionWidths(width int) []int {
 	if width < 1 {
