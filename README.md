@@ -187,6 +187,29 @@ Pass `messages`, a `Partial<PictureMessages>`, to replace any key; keys you
 leave out keep the English. Keep a key's `{name}` placeholders, such as
 `{width}` and `{height}`, in your text: the editor fills them in.
 
+## Pictures at several widths
+
+An app that stores a picture at several widths picks one, and builds a
+`srcset`, with `@sylly-mika/picturekit/images`. The subpath has no
+`"use client"` line and imports no React, so a server component may use it.
+
+```ts
+import { pickRendition, renditionSrcSet } from "@sylly-mika/picturekit/images";
+
+const widths = picture.renditions.map((rendition) => rendition.width);
+const src = urlFor(pickRendition(widths, 960));
+const srcSet = renditionSrcSet(widths, urlFor);
+```
+
+`pickRendition(widths, want)` answers the smallest stored width at least
+`want`, else the widest, and `0` when no width is stored. A `want` under 1
+counts as 1, and an entry that is not a whole number of at least 1 is ignored.
+`renditionSrcSet(widths, href)` answers `<url> <width>w` for each stored width,
+smallest first, joined by a comma and a space, and an empty string when no
+width is stored; `href` takes a width and must give a URL with no whitespace.
+The Go `PickRendition` follows the same rule, and both run the cases in
+`testdata/picker-v1.json`.
+
 ## API
 
 npm, `@sylly-mika/picturekit`:
@@ -196,6 +219,8 @@ npm, `@sylly-mika/picturekit`:
   `UNDO_DEPTH`, `editDraftReducer`, `fromMedia`, `isDirty`, `toPatch`,
   `renderEdit`, `previewEdit`, `PREVIEW_MAX_SIDE`, `useEditSource`,
   `EDIT_SOURCE_POLL_INTERVAL_MS`, `EDIT_SOURCE_POLL_LIMIT`.
+- Images, from the subpath `@sylly-mika/picturekit/images` (no `"use client"`,
+  no React): `pickRendition`, `renditionSrcSet`.
 - Types: `PictureEditorProps`, `PictureRecord`, `PictureSettings`,
   `PictureSettingsPatch`, `PictureCrop`, `PictureRotation`, `PictureKind`,
   `PictureKindName`, `PictureLink`, `PictureSourceApi`, `PicturePlace`,
