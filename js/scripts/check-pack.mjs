@@ -1,7 +1,7 @@
 // check:pack packs picturekit as a release install sees it and uses the package
 // from a temp app with no bundler: its files, its "use client" first line, its
-// runtime exports, the images subpath that must stay free of the banner and of
-// imports, and its types under nodenext and bundler resolution.
+// WHY: runtime exports, the images subpath that must stay free of the banner and of
+// WHY: imports, and its types under nodenext and bundler resolution.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
