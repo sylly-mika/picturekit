@@ -34,7 +34,7 @@ type RenditionOptions struct {
 	Encode  map[RenditionFormat]func(io.Writer, image.Image) error
 }
 
-// MakeRenditions renders the RenditionWidths of src, encodes each width in the formats of opts and hands each encoded picture and its Rendition record to store, widths ascending and the formats of a width in their order. The caller turns the picture with Upright first, because it reads no EXIF; and the caller checks a source with DecodeConfig against MaxPixels before decoding and refuses an oversized one, because it checks no size. ctx must not be nil. The first failure stops the run and returns the renditions stored so far with the error.
+// MakeRenditions renders the RenditionWidths of src, encodes each width in the formats of opts and hands each encoded picture and its Rendition record to store, widths ascending and the formats of a width in their order. The caller turns the picture with Upright first, because it reads no EXIF; and the caller checks a source with image.DecodeConfig against MaxPixels before decoding and refuses an oversized one. The JPEG format refuses a side of 65,536 pixels or more. ctx must not be nil. The first failure stops the run and returns the renditions stored so far with the error.
 func MakeRenditions(ctx context.Context, src image.Image, opts RenditionOptions, store RenditionStore) ([]Rendition, error) {
 	if src == nil || src.Bounds().Dx() < 1 || src.Bounds().Dy() < 1 {
 		return nil, errors.New("picturekit: make renditions: the source picture is empty")

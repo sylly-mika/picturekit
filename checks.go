@@ -3,7 +3,7 @@ package picturekit
 import "math"
 
 // MaxPixels is the most pixels a crop that reaches past its frame may hold.
-// The kit sets no limit on a picture's own size: a caller checks a source with image.DecodeConfig before decoding it.
+// The kit sets no limit on the pixels of a picture's own size, but EncodeJPEG refuses a side of 65,536 pixels or more: a caller checks a source with image.DecodeConfig before decoding it.
 const MaxPixels = 50_000_000
 
 // MinCropSide is the shortest side, in pixels, a crop may have.
