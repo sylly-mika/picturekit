@@ -96,6 +96,25 @@ func TestTheExportedNamesAreExactlyThePublicAPI(t *testing.T) {
 	}
 }
 
+func TestMaxPixelsDocSaysWhatItCovers(t *testing.T) {
+	out, err := exec.Command("go", "doc", ".", "MaxPixels").CombinedOutput()
+	if err != nil {
+		t.Fatalf("go doc . MaxPixels: %v\n%s", err, out)
+	}
+	text := strings.Join(strings.Fields(string(out)), " ")
+	for _, want := range []string{
+		"MaxPixels is the most pixels a crop that reaches past its frame may hold.",
+		"a caller checks a source with image.DecodeConfig before decoding it.",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("go doc . MaxPixels does not contain %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(text, "a picture, or a crop") {
+		t.Errorf("go doc . MaxPixels still says a picture may hold pixels up to the limit:\n%s", out)
+	}
+}
+
 func TestGoDocPrintsThePackageDocFromPicturekit(t *testing.T) {
 	out, err := exec.Command("go", "doc", ".").CombinedOutput()
 	if err != nil {
