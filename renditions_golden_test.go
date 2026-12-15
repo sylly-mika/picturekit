@@ -211,11 +211,15 @@ func TestRenditionsGoldenFileHoldsEveryNamedCase(t *testing.T) {
 			t.Fatalf("case %q holds %d renditions, want %d", c.Name, len(c.Renditions), 2*len(widths))
 		}
 		for i, w := range widths {
+			wantH := (b.Dy()*w + b.Dx()/2) / b.Dx()
+			if wantH < 1 {
+				wantH = 1
+			}
 			for j, format := range []string{"webp", "jpg"} {
 				k := 2*i + j
 				r := c.Renditions[k]
-				if r.Width != w || r.Height < 1 || r.Format != format {
-					t.Errorf("case %q rendition %d is %dx%d %s, want width %d %s", c.Name, k, r.Width, r.Height, r.Format, w, format)
+				if r.Width != w || r.Height != wantH || r.Format != format {
+					t.Errorf("case %q rendition %d is %dx%d %s, want %dx%d %s", c.Name, k, r.Width, r.Height, r.Format, w, wantH, format)
 				}
 				if r.Size <= 0 {
 					t.Errorf("case %q rendition %d has size %d, want above 0", c.Name, k, r.Size)

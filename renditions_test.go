@@ -83,6 +83,13 @@ func renditionsStubEncoders() map[imaging.RenditionFormat]func(io.Writer, image.
 	}
 }
 
+func renditionsCountCalls(calls *int, encode func(io.Writer, image.Image) error) func(io.Writer, image.Image) error {
+	return func(w io.Writer, src image.Image) error {
+		*calls++
+		return encode(w, src)
+	}
+}
+
 func TestMakeRenditionsStoresTheDefaultSetInOrder(t *testing.T) {
 	store := &renditionsStore{}
 	got, err := imaging.MakeRenditions(context.Background(), renditionsSource(700, 300), imaging.RenditionOptions{}, store)
@@ -540,10 +547,18 @@ func TestMakeRenditionsStopsBeforeTheFirstWidthOnAnEndedContext(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			store := &renditionsStore{}
-			opts := imaging.RenditionOptions{Encode: renditionsStubEncoders()}
+			encodes := 0
+			encoders := renditionsStubEncoders()
+			for format, encode := range encoders {
+				encoders[format] = renditionsCountCalls(&encodes, encode)
+			}
+			opts := imaging.RenditionOptions{Encode: encoders}
 			got, err := imaging.MakeRenditions(c.ctx, renditionsSource(700, 300), opts, store)
 			if len(got) != 0 {
 				t.Errorf("renditions = %v, want none", renditionsTuples(got))
+			}
+			if encodes != 0 {
+				t.Errorf("encoder calls = %d, want 0", encodes)
 			}
 			if store.calls != 0 {
 				t.Errorf("store calls = %d, want 0", store.calls)
@@ -614,7 +629,7 @@ func TestMakeRenditionsGivesTheStoreBytesItCanKeep(t *testing.T) {
 }
 
 func TestMakeRenditionsCallsTheStoreWithTheCallersContext(t *testing.T) {
-	ctx := context.WithValue(context.Background(), renditionsCtxKey{}, "k2")
+	ctx := context.WithValue(context.Background(), renditionsCtxKey{}, "caller-value")
 	store := &renditionsStore{}
 	opts := imaging.RenditionOptions{Encode: renditionsStubEncoders()}
 	if _, err := imaging.MakeRenditions(ctx, renditionsSource(300, 100), opts, store); err != nil {
@@ -624,8 +639,8 @@ func TestMakeRenditionsCallsTheStoreWithTheCallersContext(t *testing.T) {
 		t.Fatalf("store got %d puts, want 4", len(store.puts))
 	}
 	for i, p := range store.puts {
-		if s, _ := p.ctxValue.(string); s != "k2" {
-			t.Errorf("put %d context value = %v, want k2", i, p.ctxValue)
+		if s, _ := p.ctxValue.(string); s != "caller-value" {
+			t.Errorf("put %d context value = %v, want caller-value", i, p.ctxValue)
 		}
 	}
 }
