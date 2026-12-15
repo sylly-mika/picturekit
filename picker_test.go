@@ -81,6 +81,7 @@ func TestPickerFileHoldsTheNamedCases(t *testing.T) {
 		"want-zero", "want-negative", "source-width-between", "source-width-above-largest",
 		"unsorted", "unsorted-above-largest", "duplicates-from-two-formats", "one-pixel-source",
 		"negative-width-ignored", "zero-width-ignored", "only-non-positive-widths",
+		"negative-want-and-non-positive-width", "width-above-65536-is-kept",
 	}
 	if !slices.Equal(names, want) {
 		t.Errorf("case names = %v, want %v", names, want)
