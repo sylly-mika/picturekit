@@ -20,6 +20,7 @@
     {"name": "negative-width-ignored", "widths": [-1, 480], "want": 0, "expect": 480},
     {"name": "zero-width-ignored", "widths": [0, 160], "want": 0, "expect": 160},
     {"name": "only-non-positive-widths", "widths": [0, -160], "want": 480, "expect": 0},
-    {"name": "negative-want-and-non-positive-width", "widths": [-200, 160], "want": -300, "expect": 160}
+    {"name": "negative-want-and-non-positive-width", "widths": [-200, 160], "want": -300, "expect": 160},
+    {"name": "width-above-65536-is-kept", "widths": [160, 70000], "want": 5000, "expect": 70000}
   ]
 }

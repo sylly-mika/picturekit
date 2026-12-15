@@ -2,7 +2,7 @@ function storedWidths(widths: readonly number[]): number[] {
   if (!Array.isArray(widths)) {
     return [];
   }
-  return widths.filter((width) => Number.isInteger(width) && width >= 1 && width <= 65536);
+  return widths.filter((width) => Number.isSafeInteger(width) && width >= 1);
 }
 
 /** The width to ask for: the smallest stored width at least want, else the widest, and 0 when no width is stored. */

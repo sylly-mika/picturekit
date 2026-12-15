@@ -207,8 +207,8 @@ counts as 1, and an entry that is not a whole number of at least 1 is ignored.
 `renditionSrcSet(widths, href)` answers `<url> <width>w` for each stored width,
 smallest first, joined by a comma and a space, and an empty string when no
 width is stored; `href` takes a width and must give a URL with no whitespace.
-The Go `PickRendition` follows the same rule, and both run the cases in
-`testdata/picker-v1.json`.
+The Go `PickRendition` follows the same rule: an entry that is not whole or is
+below 1 is ignored. Both run the cases in `testdata/picker-v1.json`.
 
 ## Memory
 

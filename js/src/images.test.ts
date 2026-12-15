@@ -86,6 +86,15 @@ it.each(SRCSET_TABLE)("renditionSrcSet answers $name", (c) => {
   expect(calls).toEqual(c.expectedCalls);
 });
 
+it("pickRendition takes a missing want as the largest width", () => {
+  expect(pickRendition([160, 480], undefined as unknown as number)).toBe(480);
+});
+
+it("pickRendition gives 0 and renditionSrcSet gives an empty string for a missing widths", () => {
+  expect(pickRendition(undefined as unknown as number[], 100)).toBe(0);
+  expect(renditionSrcSet(undefined as unknown as number[], urlOf)).toBe("");
+});
+
 it("exports exactly pickRendition and renditionSrcSet", () => {
   expect(Object.keys(images).sort()).toEqual(["pickRendition", "renditionSrcSet"]);
 });
