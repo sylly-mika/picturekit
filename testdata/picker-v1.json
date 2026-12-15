@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "cases": [
+    {"name": "empty", "widths": [], "want": 480, "expect": 0},
+    {"name": "single-below-want", "widths": [480], "want": 160, "expect": 480},
+    {"name": "single-equal-want", "widths": [480], "want": 480, "expect": 480},
+    {"name": "single-above-want", "widths": [480], "want": 1920, "expect": 480},
+    {"name": "exact-step", "widths": [160, 480, 960, 1920], "want": 480, "expect": 480},
+    {"name": "between-steps", "widths": [160, 480, 960, 1920], "want": 481, "expect": 960},
+    {"name": "below-smallest", "widths": [160, 480, 960, 1920], "want": 100, "expect": 160},
+    {"name": "above-largest", "widths": [160, 480, 960, 1920], "want": 2500, "expect": 1920},
+    {"name": "want-zero", "widths": [160, 480, 960, 1920], "want": 0, "expect": 160},
+    {"name": "want-negative", "widths": [160, 480, 960, 1920], "want": -40, "expect": 160},
+    {"name": "source-width-between", "widths": [160, 480, 700], "want": 600, "expect": 700},
+    {"name": "source-width-above-largest", "widths": [160, 480, 700], "want": 1920, "expect": 700},
+    {"name": "unsorted", "widths": [960, 160, 1920, 480], "want": 500, "expect": 960},
+    {"name": "unsorted-above-largest", "widths": [480, 1920, 160, 960], "want": 5000, "expect": 1920},
+    {"name": "duplicates-from-two-formats", "widths": [160, 160, 480, 480], "want": 200, "expect": 480},
+    {"name": "one-pixel-source", "widths": [1], "want": 160, "expect": 1},
+    {"name": "negative-width-ignored", "widths": [-160, 480, 960], "want": 100, "expect": 480},
+    {"name": "zero-width-ignored", "widths": [0, 480, 960], "want": 100, "expect": 480},
+    {"name": "only-non-positive-widths", "widths": [0, -160], "want": 480, "expect": 0}
+  ]
+}
