@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "landscape",
+      "width": 2400,
+      "height": 1600,
+      "renditions": [
+        {
+          "width": 160,
+          "height": 107,
+          "format": "webp",
+          "size": 6238,
+          "sha256": "fe6509b2a6b8aaa795f4b3cfd3855579c5f313187ff643e2d678a3cdf0ceee15"
+        },
+        {
+          "width": 160,
+          "height": 107,
+          "format": "jpg",
+          "size": 7496,
+          "sha256": "e735c3e89ca10b5531efc90e30ac51ecb5df170cead3cbdb8442b88d9f46d87f"
+        },
+        {
+          "width": 480,
+          "height": 320,
+          "format": "webp",
+          "size": 39046,
+          "sha256": "ec38baf069cdc887ea6c9eb7a572364fe4df59695b5a4c2b9c549abd0d1a8856"
+        },
+        {
+          "width": 480,
+          "height": 320,
+          "format": "jpg",
+          "size": 61059,
+          "sha256": "814c96a2e3eed901d4570d904ff67d49a4e4a0cc928a67efe206de571b060a82"
+        },
+        {
+          "width": 960,
+          "height": 640,
+          "format": "webp",
+          "size": 93452,
+          "sha256": "d76617afedb04042250c1c51b4dd5dda2ba1b0892f9e4874a3a666720478117f"
+        },
+        {
+          "width": 960,
+          "height": 640,
+          "format": "jpg",
+          "size": 187020,
+          "sha256": "21252b8d3b2da52dac870736422cb3b5db34bb30ac797280b78232b3102eef37"
+        },
+        {
+          "width": 1920,
+          "height": 1280,
+          "format": "webp",
+          "size": 208034,
+          "sha256": "ac6cdb26aa110fa8a7fe3320aed21590ec40a0e4f59bce7195341347ea3cba17"
+        },
+        {
+          "width": 1920,
+          "height": 1280,
+          "format": "jpg",
+          "size": 518781,
+          "sha256": "3a54dc90d7bcafa6af531242b6d218b2b907aab819c3bf93c17072f239c108d9"
+        }
+      ]
+    },
+    {
+      "name": "banner",
+      "width": 700,
+      "height": 300,
+      "renditions": [
+        {
+          "width": 160,
+          "height": 69,
+          "format": "webp",
+          "size": 3076,
+          "sha256": "8f6542380b49418d3d4796dad33488bc445986c54f34cba3a8d5de4d3b44b32d"
+        },
+        {
+          "width": 160,
+          "height": 69,
+          "format": "jpg",
+          "size": 5107,
+          "sha256": "85ff962515bcb5f6f36090285a7266d0250460d1f392a61f1f1cbede68ae72cd"
+        },
+        {
+          "width": 480,
+          "height": 206,
+          "format": "webp",
+          "size": 10600,
+          "sha256": "4b5d42d11a4fa4eacd1a54c2ea91a23e59481a2bc6a626fccc995e6240deb019"
+        },
+        {
+          "width": 480,
+          "height": 206,
+          "format": "jpg",
+          "size": 23086,
+          "sha256": "a9a85ea3313a37c4d4d4839c3ae3374ab3f693c504575f02475315a41d431cd6"
+        },
+        {
+          "width": 700,
+          "height": 300,
+          "format": "webp",
+          "size": 14834,
+          "sha256": "c84b3c86f6992bdb761eea279080c21a73b9e5e597c18242db6deb9481963fcb"
+        },
+        {
+          "width": 700,
+          "height": 300,
+          "format": "jpg",
+          "size": 34848,
+          "sha256": "fc73e2e5c1665fee60599f8aa4cda3afa0ea26db774fc0c46931842e4b1c156f"
+        }
+      ]
+    },
+    {
+      "name": "thumb",
+      "width": 100,
+      "height": 80,
+      "renditions": [
+        {
+          "width": 100,
+          "height": 80,
+          "format": "webp",
+          "size": 796,
+          "sha256": "237b3eac88f31e787a9b2eb5eb30c42774d28e2b0e2bec2683e265a5c24c12d5"
+        },
+        {
+          "width": 100,
+          "height": 80,
+          "format": "jpg",
+          "size": 2011,
+          "sha256": "79fde875b21733c7d4fc1f138c882a4ee15fd6f48aa4d3588a9ab8c8ea61173a"
+        }
+      ]
+    },
+    {
+      "name": "cutout",
+      "width": 320,
+      "height": 240,
+      "renditions": [
+        {
+          "width": 160,
+          "height": 120,
+          "format": "webp",
+          "size": 358,
+          "sha256": "1f0cdcd37b4c4136372b87bde6578d1865c37fdedb53a1972a262f73a237eaea"
+        },
+        {
+          "width": 160,
+          "height": 120,
+          "format": "jpg",
+          "size": 1658,
+          "sha256": "cf3d7cd75c2dbcd4ace0cb0a89befdacb60584d89265fac1aae22bd288ff3d30"
+        },
+        {
+          "width": 320,
+          "height": 240,
+          "format": "webp",
+          "size": 402,
+          "sha256": "3460580fedcdc523c49ce6373e8462a627e957f0454b1ec35d8f6f181a675e17"
+        },
+        {
+          "width": 320,
+          "height": 240,
+          "format": "jpg",
+          "size": 2771,
+          "sha256": "f7fd425eeb292490ca3e3a77d916e337a44f87dc39cc76c27aec132197b6d15a"
+        }
+      ]
+    }
+  ]
+}

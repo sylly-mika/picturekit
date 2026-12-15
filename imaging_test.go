@@ -73,6 +73,22 @@ func TestRenditionWidths(t *testing.T) {
 	}
 }
 
+func TestRenditionFormatsAreTheStoredNames(t *testing.T) {
+	cases := []struct {
+		got  imaging.RenditionFormat
+		want string
+	}{
+		{imaging.FormatWebP, "webp"},
+		{imaging.FormatJPEG, "jpg"},
+		{imaging.FormatAVIF, "avif"},
+	}
+	for _, c := range cases {
+		if string(c.got) != c.want {
+			t.Errorf("format is stored as %q, want %q", string(c.got), c.want)
+		}
+	}
+}
+
 func TestRenditionWidthsHandsOutAFreshSlice(t *testing.T) {
 	a := imaging.RenditionWidths(4000)
 	if len(a) == 0 {

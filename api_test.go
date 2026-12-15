@@ -69,10 +69,13 @@ func exportedNames(t *testing.T) []string {
 
 func TestTheExportedNamesAreExactlyThePublicAPI(t *testing.T) {
 	want := []string{
-		"Crop", "CropBox", "CropFits", "DecodeWebP", "Edit", "EncodeWebP", "EncodeWebPAt",
-		"Flip", "FrameOf", "HasAlpha", "IsPlainBackground", "MaxPixels", "MaxRenditionWidth",
-		"MinCropSide", "ReadJPEGOrientation", "Render", "RenditionSteps", "RenditionWidths",
-		"Resize", "Rotate", "Straighten", "StraightenFrame", "Tone", "ToneLUT", "Upright",
+		"Crop", "CropBox", "CropFits", "DecodeWebP", "Edit", "EncodeJPEG", "EncodeWebP",
+		"EncodeWebPAt", "ErrNoEncoder", "Flip", "FormatAVIF", "FormatJPEG", "FormatWebP",
+		"FrameOf", "HasAlpha", "IsPlainBackground", "JPEGQuality", "MakeRenditions",
+		"MaxPixels", "MaxRenditionWidth", "MinCropSide", "PickRendition", "ReadJPEGOrientation",
+		"Render", "Rendition", "RenditionFormat", "RenditionOptions", "RenditionSteps",
+		"RenditionStore", "RenditionWidths", "Resize", "Rotate", "Straighten", "StraightenFrame",
+		"Tone", "ToneLUT", "Upright",
 		"ValidBrightness", "ValidContrast", "ValidCropSize", "ValidFocal", "ValidRotation",
 		"ValidStraighten", "ValidWhitenTolerance", "WebPQuality", "Whiten",
 	}
@@ -90,6 +93,25 @@ func TestTheExportedNamesAreExactlyThePublicAPI(t *testing.T) {
 	}
 	if len(missing) > 0 || len(extra) > 0 {
 		t.Errorf("exported names differ from the public API\nmissing: %s\nextra: %s", strings.Join(missing, ", "), strings.Join(extra, ", "))
+	}
+}
+
+func TestMaxPixelsDocSaysWhatItCovers(t *testing.T) {
+	out, err := exec.Command("go", "doc", ".", "MaxPixels").CombinedOutput()
+	if err != nil {
+		t.Fatalf("go doc . MaxPixels: %v\n%s", err, out)
+	}
+	text := strings.Join(strings.Fields(string(out)), " ")
+	for _, want := range []string{
+		"MaxPixels is the most pixels a crop that reaches past its frame may hold.",
+		"a caller checks a source with image.DecodeConfig before decoding it.",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("go doc . MaxPixels does not contain %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(text, "a picture, or a crop") {
+		t.Errorf("go doc . MaxPixels still says a picture may hold pixels up to the limit:\n%s", out)
 	}
 }
 

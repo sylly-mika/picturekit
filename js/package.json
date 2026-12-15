@@ -1,6 +1,6 @@
 {
   "name": "@sylly-mika/picturekit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Picture editor for React apps: crop, orientation, straighten, focus point, tone and background whitening, rendered the same way by the picturekit Go module.",
   "license": "MIT",
   "type": "module",
@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./images": {
+      "types": "./dist/images.d.ts",
+      "import": "./dist/images.js"
     }
   },
   "files": [
@@ -31,6 +35,14 @@
   "peerDependencies": {
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

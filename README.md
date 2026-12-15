@@ -20,24 +20,25 @@ Each app pins one exact version of both halves.
 Go:
 
 ```sh
-go get github.com/sylly-mika/picturekit@v0.1.0
+go get github.com/sylly-mika/picturekit@v0.2.0
 ```
 
 `go.mod` then requires exactly that version:
 
 ```
-require github.com/sylly-mika/picturekit v0.1.0
+require github.com/sylly-mika/picturekit v0.2.0
 ```
 
 npm, from the tarball on the GitHub release (no registry, no token):
 
 ```sh
-npm install --save-exact https://github.com/sylly-mika/picturekit/releases/download/v0.1.0/sylly-mika-picturekit-0.1.0.tgz
+npm install --save-exact https://github.com/sylly-mika/picturekit/releases/download/v0.2.0/sylly-mika-picturekit-0.2.0.tgz
 ```
 
 `package.json` then names that URL, and `package-lock.json` keeps it as the
-entry's `resolved` URL with its `integrity`. The package needs `react` and
-`react-dom` `^19.2.7` and installs nothing else.
+entry's `resolved` URL with its `integrity`. React (`react` and `react-dom`
+`^19.2.7`) is an optional peer, needed only for the editor export; the package
+installs nothing else.
 
 ## Upgrading
 
@@ -187,6 +188,49 @@ Pass `messages`, a `Partial<PictureMessages>`, to replace any key; keys you
 leave out keep the English. Keep a key's `{name}` placeholders, such as
 `{width}` and `{height}`, in your text: the editor fills them in.
 
+## Pictures at several widths
+
+An app that stores a picture at several widths picks one, and builds a
+`srcset`, with `@sylly-mika/picturekit/images`. The subpath has no
+`"use client"` line and imports no React, so a server component may use it.
+
+```ts
+import { pickRendition, renditionSrcSet } from "@sylly-mika/picturekit/images";
+
+const widths = picture.renditions.map((rendition) => rendition.width);
+const src = urlFor(pickRendition(widths, 960));
+const srcSet = renditionSrcSet(widths, urlFor);
+```
+
+`pickRendition(widths, want)` answers the smallest stored width at least
+`want`, else the widest, and `0` when no width is stored. A `want` under 1
+counts as 1, and an entry that is not a whole number of at least 1 is ignored.
+`renditionSrcSet(widths, href)` answers `<url> <width>w` for each stored width,
+smallest first, joined by a comma and a space, and an empty string when no
+width is stored; `href` takes a width and must give a URL with no whitespace.
+The Go `PickRendition` follows the same rule: an entry that is not whole or is
+below 1 is ignored. Both run the cases in `testdata/picker-v1.json`.
+
+## Memory
+
+Measured with `-tags nodynamic` (the WASM WebP encoder) on 6 CPUs, a
+4000x3000 landscape JPEG photo takes about 3 s from decode through `Upright`
+and `MakeRenditions` to its eight renditions in WebP and JPEG, and a photo with
+EXIF orientation 6 takes about 4 s. Its peak resident
+memory is about 260 MiB as stored, and about 600 MiB when EXIF orientation 6
+turns it. With a soft memory limit of 350 MiB (`GOMEMLIMIT=350MiB`) the turned
+photo peaks at about 440 MiB. The numbers leave out the write to the store.
+
+A process that makes renditions should:
+
+- set that soft limit, with `GOMEMLIMIT=350MiB` or
+  `debug.SetMemoryLimit(350 << 20)`;
+- make one picture's renditions at a time;
+- check a source's size with `image.DecodeConfig` before it decodes it.
+
+`IMAGING_MEMORY_TEST=1 CGO_ENABLED=0 go test -tags nodynamic -count=1 -run TestMakeRenditionsMemoryAndTimeAt12MP .`
+repeats the measurement under that limit and fails over 512 MiB or 4 minutes.
+
 ## API
 
 npm, `@sylly-mika/picturekit`:
@@ -196,6 +240,8 @@ npm, `@sylly-mika/picturekit`:
   `UNDO_DEPTH`, `editDraftReducer`, `fromMedia`, `isDirty`, `toPatch`,
   `renderEdit`, `previewEdit`, `PREVIEW_MAX_SIDE`, `useEditSource`,
   `EDIT_SOURCE_POLL_INTERVAL_MS`, `EDIT_SOURCE_POLL_LIMIT`.
+- Images, from the subpath `@sylly-mika/picturekit/images` (no `"use client"`,
+  no React): `pickRendition`, `renditionSrcSet`.
 - Types: `PictureEditorProps`, `PictureRecord`, `PictureSettings`,
   `PictureSettingsPatch`, `PictureCrop`, `PictureRotation`, `PictureKind`,
   `PictureKindName`, `PictureLink`, `PictureSourceApi`, `PicturePlace`,
@@ -206,11 +252,24 @@ Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
 - Rendering: `Edit`, `Render`, `Upright`, `ReadJPEGOrientation`, `Rotate`,
   `Flip`, `Crop`, `Straighten`, `StraightenFrame`, `Tone`, `ToneLUT`, `Whiten`,
   `IsPlainBackground`, `HasAlpha`.
-- Renditions: `RenditionWidths`, `RenditionSteps`, `MaxRenditionWidth`,
-  `Resize`, `EncodeWebP`, `EncodeWebPAt`, `WebPQuality`, `DecodeWebP`.
+- Renditions: `RenditionWidths`, `PickRendition`, `RenditionSteps`,
+  `MaxRenditionWidth`, `Resize`, `EncodeWebP`, `EncodeWebPAt`, `WebPQuality`,
+  `DecodeWebP`, `EncodeJPEG`, `JPEGQuality`, `RenditionFormat`, `FormatWebP`,
+  `FormatJPEG`, `FormatAVIF`.
   `EncodeWebP` uses the system libwebp when it is there and the built-in WASM
   encoder otherwise; build with `-tags nodynamic` to always use the WASM
-  encoder, which gives the same bytes on every machine.
+  encoder, which gives the same bytes on every machine. `EncodeJPEG` is pure Go
+  and writes a JPEG at `JPEGQuality` with no metadata; it flattens transparency
+  on white, because JPEG has no alpha. `RenditionFormat` names the formats an
+  app stores: `webp` for `FormatWebP`, `jpg` for `FormatJPEG`. `FormatAVIF`
+  (`avif`) only reserves a name: this release has no AVIF encoder.
+  The picker takes the widths an app has stored and the width it wants, and
+  answers the smallest stored width at least that wide, else the widest.
+- Making renditions: `MakeRenditions` renders the `RenditionWidths` of a
+  picture, encodes each width in the formats of `RenditionOptions` and hands
+  every encoded picture and its `Rendition` record to a `RenditionStore`. A
+  format with no encoder returns `ErrNoEncoder`. It reads no EXIF: turn the
+  picture with `Upright` first.
 - Checks on saved values: `ValidRotation`, `ValidStraighten`, `ValidFocal`,
   `ValidBrightness`, `ValidContrast`, `ValidWhitenTolerance`, `ValidCropSize`,
   `CropFits`, `CropBox`, `FrameOf`, `MaxPixels`, `MinCropSide`. Each check
@@ -218,10 +277,18 @@ Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
 
 ## Releasing
 
-1. Set `version` in `js/package.json` to `X.Y.Z`.
+1. In `js/`, run `npm version X.Y.Z --no-git-tag-version --ignore-scripts`. It
+   sets `version` in `js/package.json` and `js/package-lock.json`;
+   `TestPackageLockNamesTheJsVersion` fails when the two differ.
 2. Add `## vX.Y.Z` at the top of `CHANGELOG.md`, with `npm:` and `go:` lines.
 3. Change the version in this README's install lines.
-4. `go test ./...` checks that the three agree.
+4. Run the checks: `go vet ./...`, `go test -race -count=1 ./...`,
+   `go test -tags nodynamic -count=1 ./...`, the memory test
+   `IMAGING_MEMORY_TEST=1 CGO_ENABLED=0 go test -tags nodynamic -run TestMakeRenditionsMemoryAndTimeAt12MP -count=1 .`
+   (without `IMAGING_MEMORY_TEST=1` the memory tests skip; with it, `-run Memory`
+   runs all of them) and, in `js/`, `npm run lint`,
+   `npm run typecheck`, `npm test`, `npm run build` and `npm run check:pack`.
+   `go test ./...` also checks that the three files agree.
 5. Merge to `main`, then push the tag `vX.Y.Z`. The release workflow refuses a
    tag that differs from the package version, checks and packs the package,
    and attaches `sylly-mika-picturekit-X.Y.Z.tgz` to the GitHub release.
