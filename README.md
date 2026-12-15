@@ -36,8 +36,9 @@ npm install --save-exact https://github.com/sylly-mika/picturekit/releases/downl
 ```
 
 `package.json` then names that URL, and `package-lock.json` keeps it as the
-entry's `resolved` URL with its `integrity`. The package needs `react` and
-`react-dom` `^19.2.7` and installs nothing else.
+entry's `resolved` URL with its `integrity`. React (`react` and `react-dom`
+`^19.2.7`) is an optional peer, needed only for the editor export; the package
+installs nothing else.
 
 ## Upgrading
 

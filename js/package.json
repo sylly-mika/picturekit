@@ -36,6 +36,14 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@testing-library/jest-dom": "6.9.1",
