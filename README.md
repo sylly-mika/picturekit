@@ -213,8 +213,9 @@ below 1 is ignored. Both run the cases in `testdata/picker-v1.json`.
 ## Memory
 
 Measured with `-tags nodynamic` (the WASM WebP encoder) on 6 CPUs, a
-4000x3000 JPEG photo takes about 4 s from decode through `Upright` and
-`MakeRenditions` to its eight renditions in WebP and JPEG. Its peak resident
+4000x3000 landscape JPEG photo takes about 3 s from decode through `Upright`
+and `MakeRenditions` to its eight renditions in WebP and JPEG, and a photo with
+EXIF orientation 6 takes about 4 s. Its peak resident
 memory is about 260 MiB as stored, and about 600 MiB when EXIF orientation 6
 turns it. With a soft memory limit of 350 MiB (`GOMEMLIMIT=350MiB`) the turned
 photo peaks at about 440 MiB. The numbers leave out the write to the store.
@@ -275,12 +276,16 @@ Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
 
 ## Releasing
 
-1. Set `version` in `js/package.json` to `X.Y.Z`.
+1. In `js/`, run `npm version X.Y.Z --no-git-tag-version --ignore-scripts`. It
+   sets `version` in `js/package.json` and `js/package-lock.json`;
+   `TestPackageLockNamesTheJsVersion` fails when the two differ.
 2. Add `## vX.Y.Z` at the top of `CHANGELOG.md`, with `npm:` and `go:` lines.
 3. Change the version in this README's install lines.
 4. Run the checks: `go vet ./...`, `go test -race -count=1 ./...`,
-   `go test -tags nodynamic -count=1 ./...`, the memory tests (see Memory;
-   `-run Memory` runs all of them) and, in `js/`, `npm run lint`,
+   `go test -tags nodynamic -count=1 ./...`, the memory test
+   `IMAGING_MEMORY_TEST=1 CGO_ENABLED=0 go test -tags nodynamic -run TestMakeRenditionsMemoryAndTimeAt12MP -count=1 .`
+   (without `IMAGING_MEMORY_TEST=1` the memory tests skip; with it, `-run Memory`
+   runs all of them) and, in `js/`, `npm run lint`,
    `npm run typecheck`, `npm test`, `npm run build` and `npm run check:pack`.
    `go test ./...` also checks that the three files agree.
 5. Merge to `main`, then push the tag `vX.Y.Z`. The release workflow refuses a
