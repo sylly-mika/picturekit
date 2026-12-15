@@ -1,6 +1,6 @@
 {
   "name": "@sylly-mika/picturekit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Picture editor for React apps: crop, orientation, straighten, focus point, tone and background whitening, rendered the same way by the picturekit Go module.",
   "license": "MIT",
   "type": "module",

@@ -20,19 +20,19 @@ Each app pins one exact version of both halves.
 Go:
 
 ```sh
-go get github.com/sylly-mika/picturekit@v0.1.0
+go get github.com/sylly-mika/picturekit@v0.2.0
 ```
 
 `go.mod` then requires exactly that version:
 
 ```
-require github.com/sylly-mika/picturekit v0.1.0
+require github.com/sylly-mika/picturekit v0.2.0
 ```
 
 npm, from the tarball on the GitHub release (no registry, no token):
 
 ```sh
-npm install --save-exact https://github.com/sylly-mika/picturekit/releases/download/v0.1.0/sylly-mika-picturekit-0.1.0.tgz
+npm install --save-exact https://github.com/sylly-mika/picturekit/releases/download/v0.2.0/sylly-mika-picturekit-0.2.0.tgz
 ```
 
 `package.json` then names that URL, and `package-lock.json` keeps it as the
@@ -210,6 +210,25 @@ width is stored; `href` takes a width and must give a URL with no whitespace.
 The Go `PickRendition` follows the same rule, and both run the cases in
 `testdata/picker-v1.json`.
 
+## Memory
+
+Measured with `-tags nodynamic` (the WASM WebP encoder) on 6 CPUs, a
+4000x3000 JPEG photo takes about 4 s from decode through `Upright` and
+`MakeRenditions` to its eight renditions in WebP and JPEG. Its peak resident
+memory is about 260 MiB as stored, and about 600 MiB when EXIF orientation 6
+turns it. With a soft memory limit of 350 MiB (`GOMEMLIMIT=350MiB`) the turned
+photo peaks at about 440 MiB. The numbers leave out the write to the store.
+
+A process that makes renditions should:
+
+- set that soft limit, with `GOMEMLIMIT=350MiB` or
+  `debug.SetMemoryLimit(350 << 20)`;
+- make one picture's renditions at a time;
+- check a source's size with `image.DecodeConfig` before it decodes it.
+
+`IMAGING_MEMORY_TEST=1 CGO_ENABLED=0 go test -tags nodynamic -count=1 -run TestMakeRenditionsMemoryAndTimeAt12MP .`
+repeats the measurement under that limit and fails over 512 MiB or 4 minutes.
+
 ## API
 
 npm, `@sylly-mika/picturekit`:
@@ -259,7 +278,11 @@ Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
 1. Set `version` in `js/package.json` to `X.Y.Z`.
 2. Add `## vX.Y.Z` at the top of `CHANGELOG.md`, with `npm:` and `go:` lines.
 3. Change the version in this README's install lines.
-4. `go test ./...` checks that the three agree.
+4. Run the checks: `go vet ./...`, `go test -race -count=1 ./...`,
+   `go test -tags nodynamic -count=1 ./...`, the memory tests (see Memory;
+   `-run Memory` runs all of them) and, in `js/`, `npm run lint`,
+   `npm run typecheck`, `npm test`, `npm run build` and `npm run check:pack`.
+   `go test ./...` also checks that the three files agree.
 5. Merge to `main`, then push the tag `vX.Y.Z`. The release workflow refuses a
    tag that differs from the package version, checks and packs the package,
    and attaches `sylly-mika-picturekit-X.Y.Z.tgz` to the GitHub release.

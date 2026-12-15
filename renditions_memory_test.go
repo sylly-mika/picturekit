@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"testing"
@@ -24,6 +25,7 @@ const (
 	memoryRenditionsCeilingKiB = 512 * 1024
 	memoryRenditionsTimeLimit  = 4 * time.Minute
 	memoryRenditionsLease      = time.Minute
+	memoryRenditionsSoftLimit  = 350 << 20
 )
 
 func memoryRenditionsClamp(v int) uint8 {
@@ -106,7 +108,7 @@ func (s *memoryRenditionsStore) PutRendition(ctx context.Context, r imaging.Rend
 	return nil
 }
 
-// WHY: the test mirrors the job's decode, orientation, resize and encode steps and does not measure the object-store write.
+// WHY: the test mirrors the job's decode, orientation, resize and encode steps under the worker's soft memory limit of 350 MiB, and does not measure the object-store write.
 func TestMakeRenditionsMemoryAndTimeAt12MP(t *testing.T) {
 	if os.Getenv("IMAGING_MEMORY_TEST") != "1" {
 		t.Skip("set IMAGING_MEMORY_TEST=1 and build with -tags nodynamic to run the rendition memory and time test")
@@ -114,6 +116,8 @@ func TestMakeRenditionsMemoryAndTimeAt12MP(t *testing.T) {
 	if webp.Dynamic() == nil {
 		t.Fatal("the shared libwebp is in use, not the WASM encoder; run with -tags nodynamic")
 	}
+	old := debug.SetMemoryLimit(memoryRenditionsSoftLimit)
+	t.Cleanup(func() { debug.SetMemoryLimit(old) })
 	dir := t.TempDir()
 	plain := filepath.Join(dir, "4000x3000-orientation-1.jpg")
 	turned := filepath.Join(dir, "4000x3000-orientation-6.jpg")
@@ -174,7 +178,7 @@ func TestMakeRenditionsMemoryAndTimeAt12MP(t *testing.T) {
 				t1.Sub(start).Round(time.Millisecond), t2.Sub(t1).Round(time.Millisecond), end.Sub(t2).Round(time.Millisecond), end.Sub(start).Round(time.Millisecond),
 				memoryRenditionsTimeLimit.Round(time.Millisecond), memoryRenditionsLease.Round(time.Millisecond))
 			t.Logf("%d renditions, %d bytes: %s", len(got), store.total, strings.Join(store.laps, "; "))
-			t.Logf("peak RSS %d MiB, %d MiB before the read (ceiling %d MiB), %d CPUs", peak/1024, base/1024, memoryRenditionsCeilingKiB/1024, runtime.NumCPU())
+			t.Logf("peak RSS %d MiB, %d MiB before the read (ceiling %d MiB, soft limit %d MiB), %d CPUs", peak/1024, base/1024, memoryRenditionsCeilingKiB/1024, memoryRenditionsSoftLimit>>20, runtime.NumCPU())
 			if err != nil {
 				t.Fatalf("MakeRenditions: %v", err)
 			}

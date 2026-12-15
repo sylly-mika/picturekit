@@ -189,6 +189,41 @@ func TestReleaseNotesNameTheJsVersion(t *testing.T) {
 	}
 }
 
+func TestPackageLockNamesTheJsVersion(t *testing.T) {
+	pkgJSON, err := os.ReadFile("js/package.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lockJSON, err := os.ReadFile("js/package-lock.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pkg struct {
+		Version string `json:"version"`
+	}
+	if err := json.Unmarshal(pkgJSON, &pkg); err != nil {
+		t.Fatal(err)
+	}
+	var lock struct {
+		Version  string `json:"version"`
+		Packages map[string]struct {
+			Version string `json:"version"`
+		} `json:"packages"`
+	}
+	if err := json.Unmarshal(lockJSON, &lock); err != nil {
+		t.Fatal(err)
+	}
+	if lock.Version != pkg.Version {
+		t.Errorf("js/package-lock.json has version %q, but js/package.json has version %q", lock.Version, pkg.Version)
+	}
+	if root := lock.Packages[""].Version; root != pkg.Version {
+		t.Errorf(`js/package-lock.json's packages[""] has version %q, but js/package.json has version %q`, root, pkg.Version)
+	}
+	if pkg.Version != "0.2.0" {
+		t.Errorf(`js/package.json has version %q, want "0.2.0"`, pkg.Version)
+	}
+}
+
 func TestRepoFilesKeepTheirLines(t *testing.T) {
 	for _, c := range []struct {
 		file  string
