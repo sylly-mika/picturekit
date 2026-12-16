@@ -204,9 +204,11 @@ usePendingRefresh(items, (id) => fetchPicture(id), (item) => replaceItem(item));
 
 `PictureGallery` is a picture grid the app controls. The app owns `items`,
 a list of `GalleryItem` in order, and changes it when a callback succeeds;
-the first item is the main picture. Each callback returns a `Promise` of a
-`GalleryResult`, `{ ok: true }` or `{ ok: false, message }`; the gallery
-shows the message of a refusal.
+the first item is the main picture. `onReorder` and `onRemove` each return a
+`Promise` of a `GalleryResult`, `{ ok: true }` or `{ ok: false, message }`;
+`onUpload` returns a `Promise` of a `GalleryUploadResult`, `{ ok: true, id }`
+or `{ ok: false, message }`; `onPickFromLibrary` and `onEdit` return nothing.
+The gallery shows the message of a refusal.
 
 | prop | what it does |
 |---|---|
