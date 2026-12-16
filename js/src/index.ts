@@ -6,4 +6,7 @@ export { EDIT_SOURCE_POLL_INTERVAL_MS, EDIT_SOURCE_POLL_LIMIT, PREVIEW_MAX_SIDE,
 export { renderEdit } from "./core/pixels.js";
 export { PictureEditor } from "./PictureEditor.js";
 export { defaultPictureMessages } from "./messages.js";
+export type { GalleryItem, GalleryResult, GalleryState, GalleryUploadResult } from "./core/gallery.js";
+export { galleryReducer, moveId } from "./core/gallery.js";
+export { defaultGalleryMessages, type GalleryMessages } from "./galleryMessages.js";
 export { usePicturekitStyles } from "./styles.js";

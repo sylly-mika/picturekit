@@ -240,6 +240,9 @@ npm, `@sylly-mika/picturekit`:
   `UNDO_DEPTH`, `editDraftReducer`, `fromMedia`, `isDirty`, `toPatch`,
   `renderEdit`, `previewEdit`, `PREVIEW_MAX_SIDE`, `useEditSource`,
   `EDIT_SOURCE_POLL_INTERVAL_MS`, `EDIT_SOURCE_POLL_LIMIT`.
+- `defaultGalleryMessages`: the gallery's English texts, as a starting point for overrides.
+- `galleryReducer`: the headless gallery state (grab, reorder, upload queue).
+- `moveId`: returns a copy of an id list with one id moved to a new index.
 - Images, from the subpath `@sylly-mika/picturekit/images` (no `"use client"`,
   no React): `pickRendition`, `renditionSrcSet`.
 - Types: `PictureEditorProps`, `PictureRecord`, `PictureSettings`,
