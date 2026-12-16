@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -219,8 +220,107 @@ func TestPackageLockNamesTheJsVersion(t *testing.T) {
 	if root := lock.Packages[""].Version; root != pkg.Version {
 		t.Errorf(`js/package-lock.json's packages[""] has version %q, but js/package.json has version %q`, root, pkg.Version)
 	}
-	if pkg.Version != "0.2.1" {
-		t.Errorf(`js/package.json has version %q, want "0.2.1"`, pkg.Version)
+	if pkg.Version != "0.3.0" {
+		t.Errorf(`js/package.json has version %q, want "0.3.0"`, pkg.Version)
+	}
+}
+
+func changelogSection(changelog []byte, heading string) []string {
+	var lines []string
+	in := false
+	for _, line := range strings.Split(string(changelog), "\n") {
+		if line == "## "+heading {
+			in = true
+			continue
+		}
+		if !in {
+			continue
+		}
+		if strings.HasPrefix(line, "## ") {
+			break
+		}
+		if t := strings.TrimSpace(line); t != "" {
+			lines = append(lines, t)
+		}
+	}
+	if !in {
+		return nil
+	}
+	return lines
+}
+
+func collapseSpace(s string) string {
+	return strings.Join(strings.Fields(s), " ")
+}
+
+func TestChangelogV030HoldsTheReleaseText(t *testing.T) {
+	changelog, err := os.ReadFile("CHANGELOG.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"Gallery and master policy: a picture manager for a React app with a Go backend, and a default that stores a lightweight master. A saved setting renders the same picture as in v0.2.0: `testdata/golden-v1.json` and `testdata/parity-v1.json` are unchanged.",
+		"- npm: `PictureGallery` and its headless core, with `defaultGalleryMessages`, from the root entry. The subpaths are unchanged.",
+		"- go: `MasterPolicy` with `LongEdge` (1920 by default) and `KeepOriginal` (false by default). An upload is stored as its master unless `KeepOriginal` is set; a picture stored before this release is unchanged.",
+		"- go: MakeMaster stores a JPEG master at quality 90 and a PNG master lossless; a GIF, and a picture at or under the cap, are kept as received.",
+		"- go: Settings, with Edit and Check, the saved settings of the editor for a Go backend.",
+	}
+	got := changelogSection(changelog, "v0.3.0")
+	if !slices.Equal(got, want) {
+		t.Errorf("CHANGELOG.md's ## v0.3.0 has lines %q, want %q", got, want)
+	}
+}
+
+func TestReadmeDescribesTheV030Additions(t *testing.T) {
+	raw, err := os.ReadFile("README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	readme := string(raw)
+	flat := collapseSpace(readme)
+	for _, c := range []struct{ name, text string }{
+		{"a", "is an optional peer, needed only for the editor and gallery exports; the package installs nothing else."},
+		{"b", "The gallery's English text is `defaultGalleryMessages`, a flat object of keys. Pass `messages`, a `Partial<GalleryMessages>`, to replace any key; keys you leave out keep the English. Keep a key's `{name}` placeholders in your text: the gallery fills them in."},
+		{"c", "## Using the gallery"},
+		{"d", "## Masters"},
+		{"e", "`usePendingRefresh(items, refresh, onItem)` calls `refresh(id)` for each `pending` item every `GALLERY_POLL_INTERVAL_MS` (3000 ms), at most `GALLERY_POLL_LIMIT` (40) times"},
+		{"f", "caps a JPEG or PNG at 1920 px on its long edge (`DefaultMasterLongEdge`)"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			if !strings.Contains(flat, c.text) {
+				t.Errorf("README.md has no text %q", c.text)
+			}
+		})
+	}
+	t.Run("g", func(t *testing.T) {
+		if strings.Contains(flat, "needed only for the editor export;") {
+			t.Errorf("README.md still has %q", "needed only for the editor export;")
+		}
+	})
+	if g, tx := strings.Index(readme, "## Using the gallery"), strings.Index(readme, "\n## Text\n"); g < 0 || tx < 0 || g > tx {
+		t.Errorf("README.md has %q after %q", "## Using the gallery", "## Text")
+	}
+	if m, api := strings.Index(readme, "## Masters"), strings.Index(readme, "## API"); m < 0 || api < 0 || m > api {
+		t.Errorf("README.md has %q after %q", "## Masters", "## API")
+	}
+}
+
+func TestTestHintsNameTheRootPackage(t *testing.T) {
+	files, err := filepath.Glob("*_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const internalImaging = "internal" + "/imaging"
+	for _, file := range files {
+		raw, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, line := range strings.Split(string(raw), "\n") {
+			if strings.Contains(line, internalImaging) {
+				t.Errorf("%s:%d still names the internal folder in a hint", file, i+1)
+			}
+		}
 	}
 }
 

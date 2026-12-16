@@ -219,7 +219,7 @@ func goldenRead(t *testing.T) (goldenFile, []byte) {
 	t.Helper()
 	raw, err := os.ReadFile(goldenPath)
 	if err != nil {
-		t.Fatalf("read %s: %v; run go test -tags nodynamic -count=1 -run '^TestGoldenFileMatchesTodaysPipeline$' -update ./internal/imaging/", goldenPath, err)
+		t.Fatalf("read %s: %v; run go test -tags nodynamic -count=1 -run '^TestGoldenFileMatchesTodaysPipeline$' -update .", goldenPath, err)
 	}
 	var f goldenFile
 	dec := json.NewDecoder(bytes.NewReader(raw))
