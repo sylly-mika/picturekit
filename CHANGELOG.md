@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.1
+
+Faster renditions. No API change.
+
+- go: `MakeRenditions` makes the widest rendition from the picture and each smaller one from the previous rendition, and halving reads the pixels of a decoded picture directly. In a benchmark of the default set for a 4000x3000 photo, it is about 2 to 2.5 times faster from JPEG and about 2 times faster from RGBA. The renditions keep their widths, heights, formats and order.
+- go: the pixels of the smaller renditions change by resampling noise only; `testdata/golden-renditions-v1.json` is updated. `testdata/golden-v1.json` and `testdata/parity-v1.json` are unchanged.
+- npm: no change besides the version.
+
 ## v0.2.0
 
 Renditions: an app can store a picture at several widths in WebP and JPEG and pick the width it needs. A saved setting renders the same picture as in v0.1.0: `testdata/golden-v1.json` and `testdata/parity-v1.json` are unchanged.

@@ -2,6 +2,7 @@ package picturekit
 
 import (
 	"image"
+	"image/color"
 
 	"golang.org/x/image/draw"
 )
@@ -56,10 +57,18 @@ func Resize(src image.Image, width int) *image.NRGBA {
 	if width > sw {
 		width = sw
 	}
+	return resize(src, width, resizeHeight(sw, sh, width))
+}
+
+func resizeHeight(sw, sh, width int) int {
 	h := (sh*width + sw/2) / sw
 	if h < 1 {
 		h = 1
 	}
+	return h
+}
+
+func resize(src image.Image, width, h int) *image.NRGBA {
 	var halved image.Image = src
 	for halved.Bounds().Dx() >= 2*width {
 		halved = halve(halved)
@@ -73,12 +82,13 @@ func halve(src image.Image) *image.NRGBA {
 	b := src.Bounds()
 	w, h := (b.Dx()+1)/2, (b.Dy()+1)/2
 	dst := image.NewNRGBA(image.Rect(0, 0, w, h))
+	at := pixelReader(src)
 	for y := 0; y < h; y++ {
 		for x := 0; x < w; x++ {
 			var r, g, bl, a uint64
 			for sy := 2 * y; sy < min(2*y+2, b.Dy()); sy++ {
 				for sx := 2 * x; sx < min(2*x+2, b.Dx()); sx++ {
-					cr, cg, cb, ca := src.At(b.Min.X+sx, b.Min.Y+sy).RGBA()
+					cr, cg, cb, ca := at(b.Min.X+sx, b.Min.Y+sy)
 					r += uint64(cr)
 					g += uint64(cg)
 					bl += uint64(cb)
@@ -97,4 +107,32 @@ func halve(src image.Image) *image.NRGBA {
 		}
 	}
 	return dst
+}
+
+// WHY: At boxes every pixel into a color.Color, which allocates; reading the decoders' pixel slices into the same concrete colour gives the same values without it.
+func pixelReader(src image.Image) func(x, y int) (r, g, b, a uint32) {
+	switch s := src.(type) {
+	case *image.YCbCr:
+		return func(x, y int) (r, g, b, a uint32) {
+			ci := s.COffset(x, y)
+			return color.YCbCr{Y: s.Y[s.YOffset(x, y)], Cb: s.Cb[ci], Cr: s.Cr[ci]}.RGBA()
+		}
+	case *image.RGBA:
+		return func(x, y int) (r, g, b, a uint32) {
+			p := s.Pix[s.PixOffset(x, y):]
+			return color.RGBA{R: p[0], G: p[1], B: p[2], A: p[3]}.RGBA()
+		}
+	case *image.NRGBA:
+		return func(x, y int) (r, g, b, a uint32) {
+			p := s.Pix[s.PixOffset(x, y):]
+			return color.NRGBA{R: p[0], G: p[1], B: p[2], A: p[3]}.RGBA()
+		}
+	case *image.Gray:
+		return func(x, y int) (r, g, b, a uint32) {
+			return color.Gray{Y: s.Pix[s.PixOffset(x, y)]}.RGBA()
+		}
+	}
+	return func(x, y int) (r, g, b, a uint32) {
+		return src.At(x, y).RGBA()
+	}
 }

@@ -63,12 +63,17 @@ func MakeRenditions(ctx context.Context, src image.Image, opts RenditionOptions,
 		encoders[i] = enc
 	}
 	widths := RenditionWidths(src.Bounds().Dx())
+	if err := ctx.Err(); err != nil {
+		return []Rendition{}, fmt.Errorf("picturekit: make renditions: %w", err)
+	}
+	pics := renditionPictures(src, widths)
 	out := make([]Rendition, 0, len(widths)*len(formats))
-	for _, width := range widths {
+	for k, width := range widths {
 		if err := ctx.Err(); err != nil {
 			return out, fmt.Errorf("picturekit: make renditions: %w", err)
 		}
-		pic := Resize(src, width)
+		pic := pics[k]
+		pics[k] = nil
 		for i, format := range formats {
 			var buf bytes.Buffer
 			if err := encoders[i](&buf, pic); err != nil {
@@ -93,6 +98,19 @@ func MakeRenditions(ctx context.Context, src image.Image, opts RenditionOptions,
 		}
 	}
 	return out, nil
+}
+
+// WHY: each smaller width is scaled from the previous larger picture, so the full source is read once; the heights still come from the source.
+func renditionPictures(src image.Image, widths []int) []*image.NRGBA {
+	sw, sh := src.Bounds().Dx(), src.Bounds().Dy()
+	pics := make([]*image.NRGBA, len(widths))
+	var from image.Image = src
+	for k := len(widths) - 1; k >= 0; k-- {
+		width := min(widths[k], sw)
+		pics[k] = resize(from, width, resizeHeight(sw, sh, width))
+		from = pics[k]
+	}
+	return pics
 }
 
 func renditionEncoder(opts RenditionOptions, format RenditionFormat) (func(io.Writer, image.Image) error, error) {

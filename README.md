@@ -20,19 +20,19 @@ Each app pins one exact version of both halves.
 Go:
 
 ```sh
-go get github.com/sylly-mika/picturekit@v0.2.0
+go get github.com/sylly-mika/picturekit@v0.2.1
 ```
 
 `go.mod` then requires exactly that version:
 
 ```
-require github.com/sylly-mika/picturekit v0.2.0
+require github.com/sylly-mika/picturekit v0.2.1
 ```
 
 npm, from the tarball on the GitHub release (no registry, no token):
 
 ```sh
-npm install --save-exact https://github.com/sylly-mika/picturekit/releases/download/v0.2.0/sylly-mika-picturekit-0.2.0.tgz
+npm install --save-exact https://github.com/sylly-mika/picturekit/releases/download/v0.2.1/sylly-mika-picturekit-0.2.1.tgz
 ```
 
 `package.json` then names that URL, and `package-lock.json` keeps it as the

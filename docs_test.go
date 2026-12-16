@@ -219,8 +219,8 @@ func TestPackageLockNamesTheJsVersion(t *testing.T) {
 	if root := lock.Packages[""].Version; root != pkg.Version {
 		t.Errorf(`js/package-lock.json's packages[""] has version %q, but js/package.json has version %q`, root, pkg.Version)
 	}
-	if pkg.Version != "0.2.0" {
-		t.Errorf(`js/package.json has version %q, want "0.2.0"`, pkg.Version)
+	if pkg.Version != "0.2.1" {
+		t.Errorf(`js/package.json has version %q, want "0.2.1"`, pkg.Version)
 	}
 }
 

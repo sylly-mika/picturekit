@@ -10,43 +10,43 @@
           "width": 160,
           "height": 107,
           "format": "webp",
-          "size": 6238,
-          "sha256": "fe6509b2a6b8aaa795f4b3cfd3855579c5f313187ff643e2d678a3cdf0ceee15"
+          "size": 6086,
+          "sha256": "3061ca61983afbe149ade272cd60045676f8e506d4b4b0105851ab56a4e4534a"
         },
         {
           "width": 160,
           "height": 107,
           "format": "jpg",
-          "size": 7496,
-          "sha256": "e735c3e89ca10b5531efc90e30ac51ecb5df170cead3cbdb8442b88d9f46d87f"
+          "size": 7374,
+          "sha256": "550191dde39bd094d0c2f10c256980b41982a181f39bd4d415a687dbe78f711b"
         },
         {
           "width": 480,
           "height": 320,
           "format": "webp",
-          "size": 39046,
-          "sha256": "ec38baf069cdc887ea6c9eb7a572364fe4df59695b5a4c2b9c549abd0d1a8856"
+          "size": 40084,
+          "sha256": "76fee379ffca11f20be6b4128bdb07dd7779e1643e8ca0972b0ae4d89b822f9d"
         },
         {
           "width": 480,
           "height": 320,
           "format": "jpg",
-          "size": 61059,
-          "sha256": "814c96a2e3eed901d4570d904ff67d49a4e4a0cc928a67efe206de571b060a82"
+          "size": 61095,
+          "sha256": "a8a930d5948dae156228b7d38c6a9903234296cb082d7670eeb7e0863ca5210f"
         },
         {
           "width": 960,
           "height": 640,
           "format": "webp",
-          "size": 93452,
-          "sha256": "d76617afedb04042250c1c51b4dd5dda2ba1b0892f9e4874a3a666720478117f"
+          "size": 95388,
+          "sha256": "6891058845aa33ff8af91d4afb9e284b3a2b3790a12b3926fac1adabd151d37f"
         },
         {
           "width": 960,
           "height": 640,
           "format": "jpg",
-          "size": 187020,
-          "sha256": "21252b8d3b2da52dac870736422cb3b5db34bb30ac797280b78232b3102eef37"
+          "size": 186633,
+          "sha256": "abd0cb9f5291849f92fa429bee8546c2d5154a4ac6691d6fc0a33f7cb07d2347"
         },
         {
           "width": 1920,
@@ -73,15 +73,15 @@
           "width": 160,
           "height": 69,
           "format": "webp",
-          "size": 3076,
-          "sha256": "8f6542380b49418d3d4796dad33488bc445986c54f34cba3a8d5de4d3b44b32d"
+          "size": 3136,
+          "sha256": "b36000f467574a0783d441f4b960891be9fab26011c0fb5d106559eaabbc79eb"
         },
         {
           "width": 160,
           "height": 69,
           "format": "jpg",
           "size": 5107,
-          "sha256": "85ff962515bcb5f6f36090285a7266d0250460d1f392a61f1f1cbede68ae72cd"
+          "sha256": "ea87ee35a995bc5610aeeaa3c78ee1ba006caa0ea783d869126d0a1bc172662f"
         },
         {
           "width": 480,
