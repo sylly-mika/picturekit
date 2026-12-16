@@ -1,4 +1,5 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
+import { StrictMode, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalleryItem, GalleryState } from "./gallery.js";
 import { deferred } from "./testHelpers.js";
@@ -15,6 +16,10 @@ const flush = (ms = 0) => act(async () => void (await vi.advanceTimersByTimeAsyn
 
 function mount(items: GalleryItem[], refresh: (id: string) => Promise<GalleryItem>, onItem: (item: GalleryItem) => void) {
   return renderHook((p: Props) => usePendingRefresh(p.items, p.refresh, p.onItem), { initialProps: { items, refresh, onItem } });
+}
+
+function Strict({ children }: { children: ReactNode }) {
+  return <StrictMode>{children}</StrictMode>;
 }
 
 beforeEach(() => {
@@ -130,6 +135,22 @@ describe("usePendingRefresh", () => {
       expect(onItem).toHaveBeenCalledTimes(1);
       expect(refresh).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("runs once under React.StrictMode and stops on unmount", async () => {
+    const refresh = vi.fn(async (id: string) => item(id, "pending"));
+    const onItem = vi.fn();
+    const view = renderHook((p: Props) => usePendingRefresh(p.items, p.refresh, p.onItem), {
+      initialProps: { items: [item("id-a", "pending")], refresh, onItem },
+      wrapper: Strict,
+    });
+    await flush(3000);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(onItem).toHaveBeenCalledTimes(1);
+    view.unmount();
+    await flush(30000);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(onItem).toHaveBeenCalledTimes(1);
   });
 
   describe("stops when the app's list no longer shows the picture pending", () => {
