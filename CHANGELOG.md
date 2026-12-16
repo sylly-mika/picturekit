@@ -4,7 +4,7 @@
 
 Faster renditions. No API change.
 
-- go: `MakeRenditions` makes the widest rendition from the picture and each smaller one from the previous rendition, and halving reads the pixels of a decoded picture directly: a 4000x3000 photo's default set takes about half the CPU time. The renditions keep their widths, heights, formats and order.
+- go: `MakeRenditions` makes the widest rendition from the picture and each smaller one from the previous rendition, and halving reads the pixels of a decoded picture directly. In a benchmark of the default set for a 4000x3000 photo, it is about 2 to 2.5 times faster from JPEG and about 2 times faster from RGBA. The renditions keep their widths, heights, formats and order.
 - go: the pixels of the smaller renditions change by resampling noise only; `testdata/golden-renditions-v1.json` is updated. `testdata/golden-v1.json` and `testdata/parity-v1.json` are unchanged.
 - npm: no change besides the version.
 
