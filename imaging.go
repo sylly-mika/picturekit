@@ -56,10 +56,18 @@ func Resize(src image.Image, width int) *image.NRGBA {
 	if width > sw {
 		width = sw
 	}
+	return resize(src, width, resizeHeight(sw, sh, width))
+}
+
+func resizeHeight(sw, sh, width int) int {
 	h := (sh*width + sw/2) / sw
 	if h < 1 {
 		h = 1
 	}
+	return h
+}
+
+func resize(src image.Image, width, h int) *image.NRGBA {
 	var halved image.Image = src
 	for halved.Bounds().Dx() >= 2*width {
 		halved = halve(halved)
