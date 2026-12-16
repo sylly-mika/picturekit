@@ -21,6 +21,7 @@ const EXPORTS = [
   "EDIT_SOURCE_POLL_LIMIT",
   "PREVIEW_MAX_SIDE",
   "PictureEditor",
+  "PictureGallery",
   "UNDO_DEPTH",
   "defaultGalleryMessages",
   "defaultPictureMessages",

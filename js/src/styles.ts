@@ -406,6 +406,23 @@ export const PICTUREKIT_CSS = `@layer theme, base, picturekit, components, utili
     :where(.pk-choice:not(.pk-view-switch > .pk-choice)), :where(.pk-tools > .pk-choice) { min-height: 44px; min-width: 44px; }
     @media (max-height: 843px) { :where(.pk-editor) { --pk-phone-stage: clamp(128px, 22dvh, 192px); } }
   }
+  :where(.pk-gallery) { display: grid; gap: 12px; color: var(--color-foreground, light-dark(#171717, hsl(0 0% 95%))); font: 13px/18px var(--font-sans, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif); }
+  :where(.pk-gallery:focus) { outline: none; }
+  :where(.pk-gallery-grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  :where(.pk-gallery-tile) { position: relative; display: grid; overflow: hidden; border: 1px solid var(--color-border, light-dark(#e4e4e7, #2e2e2e)); border-radius: var(--radius-md, 8px); background: var(--color-card, light-dark(#ffffff, hsl(0 0% 10%))); color: var(--color-card-foreground, light-dark(#171717, hsl(0 0% 95%))); }
+  :where(.pk-gallery-tile[data-grabbed]) { outline: 2px solid var(--color-primary, light-dark(#171717, hsl(0 0% 95%))); outline-offset: 2px; }
+  :where(.pk-gallery-thumb) { aspect-ratio: 1; overflow: hidden; display: grid; place-items: center; }
+  :where(.pk-gallery-corner) { position: absolute; inset-block-start: 4px; inset-inline-start: 4px; }
+  :where(.pk-gallery-main) { display: inline-flex; align-items: center; min-block-size: 24px; padding: 2px 8px; border-radius: var(--radius-sm, 4px); background: var(--color-primary, light-dark(#171717, hsl(0 0% 95%))); color: var(--color-primary-foreground, light-dark(#ffffff, hsl(0 0% 9%))); font-size: 12px; font-weight: 500; }
+  :where(.pk-gallery-actions) { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--hit-target-min, 44px), 1fr)); }
+  :where(.pk-gallery button) { display: inline-grid; place-items: center; min-inline-size: var(--hit-target-min, 44px); min-block-size: var(--hit-target-min, 44px); padding: 0; border: 0; border-radius: var(--radius-sm, 4px); background: transparent; color: inherit; cursor: pointer; }
+  :where(.pk-gallery-corner button) { background: var(--color-card, light-dark(#ffffff, hsl(0 0% 10%))); }
+  :where(.pk-gallery button:hover:not(:disabled)) { background: var(--color-accent, light-dark(#f5f5f5, hsl(0 0% 14%))); }
+  :where(.pk-gallery button:disabled) { opacity: 0.4; cursor: default; }
+  :where(.pk-gallery-grip) { cursor: grab; touch-action: none; }
+  :where(.pk-gallery :focus-visible) { outline: 2px solid var(--color-ring, light-dark(#171717, hsl(0 0% 70%))); outline-offset: 2px; }
+  :where(.pk-gallery-empty) { margin: 0; color: var(--color-muted-foreground, light-dark(#737373, hsl(0 0% 64%))); }
+  :where(.pk-gallery-error) { margin: 0; color: var(--color-destructive, #dc2626); }
 }`;
 
 export function usePicturekitStyles(nonce?: string): void {

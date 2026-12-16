@@ -236,6 +236,7 @@ repeats the measurement under that limit and fails over 512 MiB or 4 minutes.
 npm, `@sylly-mika/picturekit`:
 
 - Editor: `PictureEditor`, `usePicturekitStyles`, `defaultPictureMessages`.
+- Gallery: `PictureGallery`, a picture grid the app controls: main mark, reorder by keyboard and buttons, remove.
 - Core, for apps that render or poll on their own: `DEFAULT_EDIT`,
   `UNDO_DEPTH`, `editDraftReducer`, `fromMedia`, `isDirty`, `toPatch`,
   `renderEdit`, `previewEdit`, `PREVIEW_MAX_SIDE`, `useEditSource`,
