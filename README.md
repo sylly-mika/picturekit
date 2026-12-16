@@ -216,18 +216,19 @@ The gallery shows the message of a refusal.
 | `onRemove(id)` | removes one picture |
 | `onUpload(file)` | uploads one file and answers a `GalleryUploadResult` with the new id; without it there is no add button, no file drop and no paste |
 | `onPickFromLibrary()` | opens the app's own picker; without it there is no library button |
-| `onEdit(id)` | opens the app's editor; without it there is no Edit button, and a GIF never has one |
-| `addBlocked` | a text that refuses add, drop and paste and says why |
+| `onEdit(id)` | opens the app's editor; without it there is no Edit button, and a GIF tile shows it disabled |
+| `addBlocked` | a text that refuses add, drop and paste and says why; it also disables the library button |
 | `accept`, `maxBytes`, `maxItems` | the file types offered, the largest file and the most pictures |
 | `canWrite` | false shows the pictures with no control that changes them |
 
-Every tile has the same controls in the same places, and a control that
-cannot act is disabled, not hidden. A tile's grip reorders with a pointer or
+Every tile has the same controls in the same places, except that the first
+tile shows the main mark instead of a Make main button. A control that cannot
+act is disabled, not hidden. A tile's grip reorders with a pointer or
 the keyboard: Space or Enter picks the picture up, the arrow keys move it,
 Home and End move it to either end, Space or Enter drops it and Escape puts
 it back. A live region says each step. Files dropped on the gallery or
 pasted into it are uploaded one at a time, with progress and a retry for a
-file that fails.
+file the app refused or failed, not for one over `maxBytes`.
 
 The gallery never writes: it calls the app's callbacks, and the app owns every
 write. A pointer drag starts after the pointer has moved 4 px. Each tile
@@ -237,8 +238,9 @@ tile being dragged carries `data-pk-dragging`; an app may style them.
 An item's `renditions_state` is a `GalleryState`: a `pending` item shows a
 Processing badge and a `failed` one shows Copies not made.
 `usePendingRefresh(items, refresh, onItem)` calls `refresh(id)` for each
-`pending` item every `GALLERY_POLL_INTERVAL_MS` (3000 ms), at most
-`GALLERY_POLL_LIMIT` (40) times, and hands each answer to `onItem`.
+`pending` item `GALLERY_POLL_INTERVAL_MS` (3000 ms) after it starts and again
+3000 ms after each answer, at most `GALLERY_POLL_LIMIT` (40) times, and hands
+each answer to `onItem`.
 
 ## Text
 
