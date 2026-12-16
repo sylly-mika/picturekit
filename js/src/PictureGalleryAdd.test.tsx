@@ -6,10 +6,10 @@ import { PictureGallery, type PictureGalleryProps } from "./PictureGallery.js";
 const BLOCKED = "Save the product first.";
 
 let seq = 0;
-function uploadOk(_file: File): Promise<GalleryUploadResult> {
+const uploadOk: (file: File) => Promise<GalleryUploadResult> = () => {
   seq += 1;
   return Promise.resolve<GalleryUploadResult>({ ok: true, id: `new-${seq}` });
-}
+};
 
 function item(id: string, name: string): GalleryItem {
   return { id, name, media_type: "image/jpeg", renditions_state: "ready" };
