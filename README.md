@@ -282,6 +282,11 @@ Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
   `ValidBrightness`, `ValidContrast`, `ValidWhitenTolerance`, `ValidCropSize`,
   `CropFits`, `CropBox`, `FrameOf`, `MaxPixels`, `MinCropSide`. Each check
   answers true or false; the app keeps its own refusal text.
+- Saved settings: `Settings` holds the editor's saved settings in the JSON
+  names the editor sends, with the crop as a `SettingsCrop`. `Settings.Edit`
+  turns them into an `Edit` for a picture's EXIF orientation. `Settings.Check`
+  answers the first field that fails and its code, `invalid_format` or
+  `too_short`, or two empty strings.
 
 ## Releasing
 

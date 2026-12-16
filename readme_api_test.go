@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-var goAPIName = regexp.MustCompile("`([A-Z][A-Za-z0-9]*)`")
+var goAPIName = regexp.MustCompile("`([A-Z][A-Za-z0-9]*(?:\\.[A-Z][A-Za-z0-9]*)?)`")
 
 func TestTheReadmeNamesTheExportedAPI(t *testing.T) {
 	readme, err := os.ReadFile("README.md")

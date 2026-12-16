@@ -76,6 +76,7 @@ func TestTheExportedNamesAreExactlyThePublicAPI(t *testing.T) {
 		"MaxPixels", "MaxRenditionWidth", "MinCropSide", "MinMasterSide", "PickRendition",
 		"ReadJPEGOrientation", "Render", "Rendition", "RenditionFormat", "RenditionOptions",
 		"RenditionSteps", "RenditionStore", "RenditionWidths", "Resize", "Rotate", "Straighten",
+		"Settings", "Settings.Check", "Settings.Edit", "SettingsCrop",
 		"StraightenFrame", "Tone", "ToneLUT", "Upright",
 		"ValidBrightness", "ValidContrast", "ValidCropSize", "ValidFocal", "ValidRotation",
 		"ValidStraighten", "ValidWhitenTolerance", "WebPQuality", "Whiten",
