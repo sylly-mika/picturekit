@@ -270,6 +270,14 @@ Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
   every encoded picture and its `Rendition` record to a `RenditionStore`. A
   format with no encoder returns `ErrNoEncoder`. It reads no EXIF: turn the
   picture with `Upright` first.
+- Masters: `MakeMaster` turns an uploaded JPEG or PNG whose long edge is over
+  the cap of a `MasterPolicy` into a `Master`: turned upright, scaled to the
+  cap on its long edge and re-encoded in its own format with no metadata, a
+  JPEG at `MasterJPEGQuality` and a PNG lossless. A GIF, a picture at or under
+  the cap, and one whose short side would fall under `MinMasterSide` are kept
+  as received. The cap is `DefaultMasterLongEdge` unless the policy sets one.
+  Bytes that are not a JPEG, PNG or GIF return `ErrMasterFormat`; a picture to
+  scale with more pixels than `MaxPixels` returns `ErrMasterTooLarge`.
 - Checks on saved values: `ValidRotation`, `ValidStraighten`, `ValidFocal`,
   `ValidBrightness`, `ValidContrast`, `ValidWhitenTolerance`, `ValidCropSize`,
   `CropFits`, `CropBox`, `FrameOf`, `MaxPixels`, `MinCropSide`. Each check

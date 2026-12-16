@@ -17,6 +17,10 @@ const JPEGQuality = 80
 // EncodeJPEG writes img to w as a JPEG at JPEGQuality that carries no metadata; a translucent pixel is flattened on white and img is not changed.
 // After an error, the bytes already written to w are undefined; pass a buffer.
 func EncodeJPEG(w io.Writer, img image.Image) error {
+	return encodeJPEGAt(w, img, JPEGQuality)
+}
+
+func encodeJPEGAt(w io.Writer, img image.Image, quality int) error {
 	if img == nil {
 		return errors.New("imaging: encode jpeg: nil image")
 	}
@@ -37,7 +41,7 @@ func EncodeJPEG(w io.Writer, img image.Image) error {
 	draw.Draw(flat, flat.Bounds(), img, b.Min, draw.Over)
 	// WHY: buffered, so a failed encode writes nothing and a failed write keeps its own cause.
 	var buf bytes.Buffer
-	if err := jpeg.Encode(&buf, flat, &jpeg.Options{Quality: JPEGQuality}); err != nil {
+	if err := jpeg.Encode(&buf, flat, &jpeg.Options{Quality: quality}); err != nil {
 		return fmt.Errorf("imaging: encode jpeg: %w", err)
 	}
 	if _, err := w.Write(buf.Bytes()); err != nil {
