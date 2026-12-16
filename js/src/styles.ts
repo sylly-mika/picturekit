@@ -423,6 +423,8 @@ export const PICTUREKIT_CSS = `@layer theme, base, picturekit, components, utili
   :where(.pk-gallery :focus-visible) { outline: 2px solid var(--color-ring, light-dark(#171717, hsl(0 0% 70%))); outline-offset: 2px; }
   :where(.pk-gallery-empty) { margin: 0; color: var(--color-muted-foreground, light-dark(#737373, hsl(0 0% 64%))); }
   :where(.pk-gallery-error) { margin: 0; color: var(--color-destructive, #dc2626); }
+  :where(.pk-gallery [data-pk-grip]) { touch-action: none; cursor: grab; }
+  :where(.pk-gallery [data-pk-dragging]) { opacity: 0.6; }
 }`;
 
 export function usePicturekitStyles(nonce?: string): void {

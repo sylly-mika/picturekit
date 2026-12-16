@@ -189,4 +189,9 @@ describe("the gallery style sheet", () => {
       expect(PICTUREKIT_CSS.slice(lineStart, at)).toContain(":where(");
     }
   });
+
+  it("lets the gallery grip take a touch drag and dims the dragged tile", () => {
+    expect(PICTUREKIT_CSS).toContain(":where(.pk-gallery [data-pk-grip]) { touch-action: none; cursor: grab; }");
+    expect(PICTUREKIT_CSS).toContain(":where(.pk-gallery [data-pk-dragging]) { opacity: 0.6; }");
+  });
 });

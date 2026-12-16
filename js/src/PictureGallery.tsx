@@ -12,6 +12,7 @@ import {
 import { mergeGalleryMessages, type GalleryMessages } from "./galleryMessages.js";
 import { formatMessage } from "./messages.js";
 import { usePicturekitStyles } from "./styles.js";
+import { useGalleryDrag } from "./useGalleryDrag.js";
 
 export interface PictureGalleryProps {
   items: GalleryItem[];
@@ -75,6 +76,19 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
   const grab = core.grab;
   const shownIds: readonly string[] = grab ? grab.order : held && held.base === itemsKey ? held.ids : itemIds;
   const shown = shownIds.flatMap((id) => props.items.filter((item) => item.id === id));
+  const drag = useGalleryDrag({
+    ids: shownIds,
+    onGrab: pickUp,
+    onMove(id, to) {
+      if (grab && grab.id === id) moveGrab(grab, to);
+    },
+    onDrop(id) {
+      if (grab && grab.id === id) drop(grab);
+    },
+    onCancel(id) {
+      if (grab && grab.id === id) cancelFromGrip(grab);
+    },
+  });
 
   useEffect(() => {
     alive.current = true;
@@ -144,6 +158,11 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
     say(messages.cancelled, grabbed.id, grabbed.from);
   }
 
+  function cancelFromGrip(grabbed: GalleryGrab) {
+    cancelGrab(grabbed);
+    setFocusTarget({ id: grabbed.id, control: "grip" });
+  }
+
   function send(ids: string[]) {
     setHeld({ ids, base: itemsKey });
     void settle(() => props.onReorder(ids)).then((result) => {
@@ -184,8 +203,7 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
         break;
       case "Escape":
       case "Tab":
-        cancelGrab(grab);
-        setFocusTarget({ id: grab.id, control: "grip" });
+        cancelFromGrip(grab);
         break;
     }
   }
@@ -226,6 +244,7 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
             <li
               className="pk-gallery-tile"
               key={item.id}
+              {...drag.tileProps(item.id)}
               data-main={index === 0 ? "" : undefined}
               data-grabbed={grab?.id === item.id ? "" : undefined}
             >
@@ -261,6 +280,7 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
                     aria-describedby={hintId}
                     aria-pressed={grab?.id === item.id}
                     onKeyDown={(event) => onGripKey(event, item.id)}
+                    {...drag.gripProps(item.id)}
                   >
                     <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
                       <circle cx="9" cy="6" r="1.5" fill="currentColor" />
