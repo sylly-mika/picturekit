@@ -130,3 +130,76 @@ func TestResizeReadsDecodedPicturesLikeAnyOtherImage(t *testing.T) {
 		})
 	}
 }
+
+func renditionsCopyAtOrigin(src image.Image) image.Image {
+	b := src.Bounds()
+	w, h := b.Dx(), b.Dy()
+	switch s := src.(type) {
+	case *image.YCbCr:
+		d := image.NewYCbCr(image.Rect(0, 0, w, h), s.SubsampleRatio)
+		for y := 0; y < h; y++ {
+			for x := 0; x < w; x++ {
+				sx, sy := b.Min.X+x, b.Min.Y+y
+				d.Y[d.YOffset(x, y)] = s.Y[s.YOffset(sx, sy)]
+				d.Cb[d.COffset(x, y)] = s.Cb[s.COffset(sx, sy)]
+				d.Cr[d.COffset(x, y)] = s.Cr[s.COffset(sx, sy)]
+			}
+		}
+		return d
+	case *image.RGBA:
+		d := image.NewRGBA(image.Rect(0, 0, w, h))
+		for y := 0; y < h; y++ {
+			for x := 0; x < w; x++ {
+				d.SetRGBA(x, y, s.RGBAAt(b.Min.X+x, b.Min.Y+y))
+			}
+		}
+		return d
+	case *image.NRGBA:
+		d := image.NewNRGBA(image.Rect(0, 0, w, h))
+		for y := 0; y < h; y++ {
+			for x := 0; x < w; x++ {
+				d.SetNRGBA(x, y, s.NRGBAAt(b.Min.X+x, b.Min.Y+y))
+			}
+		}
+		return d
+	case *image.Gray:
+		d := image.NewGray(image.Rect(0, 0, w, h))
+		for y := 0; y < h; y++ {
+			for x := 0; x < w; x++ {
+				d.SetGray(x, y, s.GrayAt(b.Min.X+x, b.Min.Y+y))
+			}
+		}
+		return d
+	}
+	panic(fmt.Sprintf("renditionsCopyAtOrigin: no copy for %T", src))
+}
+
+func TestResizeReadsASubImageLikeACopyAtTheOrigin(t *testing.T) {
+	const w, h = 37, 23
+	// WHY: the box starts at an even pixel, so its chroma samples line up with the copy's at the origin.
+	box := image.Rect(4, 6, 4+w, 6+h)
+	pw, ph := w+12, h+12
+	ycc := image.NewYCbCr(image.Rect(0, 0, pw, ph), image.YCbCrSubsampleRatio420)
+	rgba := image.NewRGBA(image.Rect(0, 0, pw, ph))
+	nrgba := image.NewNRGBA(image.Rect(0, 0, pw, ph))
+	gray := image.NewGray(image.Rect(0, 0, pw, ph))
+	for y := 0; y < ph; y++ {
+		for x := 0; x < pw; x++ {
+			v := uint8(x*7 + y*11)
+			ycc.Y[ycc.YOffset(x, y)] = v
+			ci := ycc.COffset(x, y)
+			ycc.Cb[ci], ycc.Cr[ci] = uint8(40+x*5), uint8(200-y*6)
+			rgba.SetRGBA(x, y, color.RGBA{v, uint8(y * 9), uint8(x * 6), 255})
+			nrgba.SetNRGBA(x, y, color.NRGBA{uint8(y * 9), v, uint8(x * 6), 255})
+			gray.SetGray(x, y, color.Gray{v})
+		}
+	}
+	for _, c := range []struct {
+		name string
+		src  image.Image
+	}{{"ycbcr", ycc.SubImage(box)}, {"rgba", rgba.SubImage(box)}, {"nrgba", nrgba.SubImage(box)}, {"gray", gray.SubImage(box)}} {
+		t.Run(c.name, func(t *testing.T) {
+			renditionsSamePixels(t, "the sub-image picture", imaging.Resize(c.src, 9), imaging.Resize(renditionsCopyAtOrigin(c.src), 9))
+		})
+	}
+}
