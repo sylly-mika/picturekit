@@ -76,6 +76,14 @@ describe("gallery core", () => {
     expect(moved).not.toBe(ids);
   });
 
+  it("moveId moves one occurrence of a repeated id and keeps the others", () => {
+    expect(moveId(["a", "b", "a", "c"], "a", 1)).toEqual(["b", "a", "a", "c"]);
+  });
+
+  it("moveId of an empty order is empty", () => {
+    expect(moveId([], "a", 0)).toEqual([]);
+  });
+
   it("grab copies the ids and clears the settled drop", () => {
     const ids: string[] = [...IDS];
     const s = galleryReducer(initGallery(), { type: "grab", ids, id: "b" });
