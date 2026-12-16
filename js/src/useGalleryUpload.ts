@@ -51,7 +51,7 @@ function hasFiles(data: DataTransfer | null | undefined): boolean {
   return Array.from(data?.types ?? []).includes("Files");
 }
 
-// WHY: K3's reducer leaves refused files out of the total and checks room when a batch is added, while the send-time check needs the latest items, so the queue lives here.
+// WHY: the send-time check reads the latest items, so the upload queue is owned by the hook that holds them.
 export function useGalleryUpload(options: GalleryUploadOptions): GalleryUpload {
   const latest = useRef(options);
   useLayoutEffect(() => {
