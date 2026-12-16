@@ -72,6 +72,14 @@ func TestMakeRenditionsScalesEachWidthFromTheNextLargerOne(t *testing.T) {
 	if len(pics) != 4 {
 		t.Fatalf("the encoders got %d pictures, want 4", len(pics))
 	}
+	sw, sh := src.Bounds().Dx(), src.Bounds().Dy()
+	for _, p := range pics {
+		w := p.Bounds().Dx()
+		wantH := (2*w*sh + sw) / (2 * sw)
+		if p.Bounds().Dy() != wantH {
+			t.Errorf("the %d picture is %d high, want %d", w, p.Bounds().Dy(), wantH)
+		}
+	}
 	renditionsSamePixels(t, "the 1920 picture", pics[3], imaging.Resize(src, 1920))
 	for i := len(pics) - 2; i >= 0; i-- {
 		w := pics[i].Bounds().Dx()
