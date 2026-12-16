@@ -137,6 +137,16 @@ func TestSettingsEditMapsEveryFieldAndTheCrop(t *testing.T) {
 	}
 }
 
+func TestSettingsEditGivesEachResultItsOwnCrop(t *testing.T) {
+	s := Settings{Crop: &SettingsCrop{5, 4, 30, 20}}
+	first := s.Edit(1)
+	second := s.Edit(1)
+	first.Crop.Min.X = 99
+	if second.Crop == nil || second.Crop.Min.X != 5 {
+		t.Errorf("the second Edit has crop %v after the first result changed, want Min.X 5", second.Crop)
+	}
+}
+
 func TestSettingsJSONUsesTheEditorNames(t *testing.T) {
 	s := Settings{Rotation: 90, Flip: true, Straighten: -2.5, Crop: &SettingsCrop{5, 4, 30, 20}, FocalX: intPointer(10), FocalY: intPointer(90), Brightness: 40, Contrast: -25, WhitenBackground: true, WhitenTolerance: 12}
 	const full = `{"rotation":90,"flip":true,"straighten":-2.5,"crop":{"left":5,"top":4,"width":30,"height":20},"focal_x":10,"focal_y":90,"brightness":40,"contrast":-25,"whiten_background":true,"whiten_tolerance":12}`
