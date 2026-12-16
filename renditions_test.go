@@ -554,6 +554,9 @@ func TestMakeRenditionsStopsBeforeTheFirstWidthOnAnEndedContext(t *testing.T) {
 			}
 			opts := imaging.RenditionOptions{Encode: encoders}
 			got, err := imaging.MakeRenditions(c.ctx, renditionsSource(700, 300), opts, store)
+			if got == nil {
+				t.Errorf("renditions = nil, want an empty slice")
+			}
 			if len(got) != 0 {
 				t.Errorf("renditions = %v, want none", renditionsTuples(got))
 			}

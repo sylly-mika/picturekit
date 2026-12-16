@@ -64,7 +64,7 @@ func MakeRenditions(ctx context.Context, src image.Image, opts RenditionOptions,
 	}
 	widths := RenditionWidths(src.Bounds().Dx())
 	if err := ctx.Err(); err != nil {
-		return nil, fmt.Errorf("picturekit: make renditions: %w", err)
+		return []Rendition{}, fmt.Errorf("picturekit: make renditions: %w", err)
 	}
 	pics := renditionPictures(src, widths)
 	out := make([]Rendition, 0, len(widths)*len(formats))
