@@ -353,6 +353,8 @@ func TestMakeMasterRefusesBytesItCannotRead(t *testing.T) {
 		{"text", []byte("not a picture"), imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterFormat, formatText},
 		{"WebP", webpIn, imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterFormat, formatText},
 		{"WebP kept by the caller", webpIn, imaging.MasterPolicy{LongEdge: 64, KeepOriginal: true}, imaging.ErrMasterFormat, formatText},
+		{"GIF with zero width", masterWithSides(t, masterGIF(t, 8, 8), 0, 8), imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterFormat, formatText},
+		{"GIF with zero height", masterWithSides(t, masterGIF(t, 8, 8), 8, 0), imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterFormat, formatText},
 		{"over MaxPixels", masterWithSides(t, jpegWithSegments(t, gradientImage(8, 8)), 10001, 5000), imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterTooLarge, "picturekit: master: more pixels than MaxPixels"},
 		{"JPEG over MaxPixels in 32 bits", masterWithSides(t, jpegWithSegments(t, gradientImage(8, 8)), 46341, 46341), imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterTooLarge, "picturekit: master: more pixels than MaxPixels"},
 		{"PNG over MaxPixels in 32 bits", masterWithSides(t, masterPNG(t, gradientImage(8, 8)), 46341, 46341), imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterTooLarge, "picturekit: master: more pixels than MaxPixels"},
