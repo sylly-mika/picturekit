@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/gif"
@@ -59,6 +60,12 @@ func masterWithSides(t *testing.T, b []byte, w, h int) []byte {
 	if bytes.HasPrefix(b, []byte("GIF8")) {
 		binary.LittleEndian.PutUint16(out[6:], uint16(w))
 		binary.LittleEndian.PutUint16(out[8:], uint16(h))
+		return out
+	}
+	if bytes.HasPrefix(b, []byte("\x89PNG\r\n\x1a\n")) {
+		binary.BigEndian.PutUint32(out[16:], uint32(w))
+		binary.BigEndian.PutUint32(out[20:], uint32(h))
+		binary.BigEndian.PutUint32(out[29:], crc32.ChecksumIEEE(out[12:29]))
 		return out
 	}
 	i := bytes.Index(b, []byte{0xFF, 0xC0})
@@ -345,6 +352,8 @@ func TestMakeMasterRefusesBytesItCannotRead(t *testing.T) {
 		{"WebP", webpIn, imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterFormat, formatText},
 		{"WebP kept by the caller", webpIn, imaging.MasterPolicy{LongEdge: 64, KeepOriginal: true}, imaging.ErrMasterFormat, formatText},
 		{"over MaxPixels", masterWithSides(t, jpegWithSegments(t, gradientImage(8, 8)), 10001, 5000), imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterTooLarge, "picturekit: master: more pixels than MaxPixels"},
+		{"JPEG over MaxPixels in 32 bits", masterWithSides(t, jpegWithSegments(t, gradientImage(8, 8)), 46341, 46341), imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterTooLarge, "picturekit: master: more pixels than MaxPixels"},
+		{"PNG over MaxPixels in 32 bits", masterWithSides(t, masterPNG(t, gradientImage(8, 8)), 46341, 46341), imaging.MasterPolicy{LongEdge: 64}, imaging.ErrMasterTooLarge, "picturekit: master: more pixels than MaxPixels"},
 		{"truncated", full[:len(full)/2], imaging.MasterPolicy{LongEdge: 64}, nil, "picturekit: master: decode: "},
 	}
 	for _, c := range cases {

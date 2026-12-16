@@ -86,7 +86,7 @@ func MakeMaster(data []byte, p MasterPolicy) (Master, error) {
 	if p.KeepOriginal || format == "gif" || long <= limit || short < MinMasterSide {
 		return Master{Data: data, MediaType: mediaType, Width: cfg.Width, Height: cfg.Height, Made: false}, nil
 	}
-	if cfg.Width*cfg.Height > MaxPixels {
+	if int64(cfg.Width)*int64(cfg.Height) > MaxPixels {
 		return Master{}, ErrMasterTooLarge
 	}
 
