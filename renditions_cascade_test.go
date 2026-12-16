@@ -105,6 +105,7 @@ func TestResizeReadsDecodedPicturesLikeAnyOtherImage(t *testing.T) {
 	const w, h = 37, 23
 	ycc := image.NewYCbCr(image.Rect(3, 5, 3+w, 5+h), image.YCbCrSubsampleRatio420)
 	rgba := image.NewRGBA(image.Rect(0, 0, w, h))
+	translucent := image.NewRGBA(image.Rect(0, 0, w, h))
 	nrgba := image.NewNRGBA(image.Rect(-2, 1, w-2, h+1))
 	gray := image.NewGray(image.Rect(0, 0, w, h))
 	for y := 0; y < h; y++ {
@@ -114,6 +115,8 @@ func TestResizeReadsDecodedPicturesLikeAnyOtherImage(t *testing.T) {
 			ci := ycc.COffset(3+x, 5+y)
 			ycc.Cb[ci], ycc.Cr[ci] = uint8(40+x*5), uint8(200-y*6)
 			rgba.SetRGBA(x, y, color.RGBA{v, uint8(y * 9), uint8(x * 6), 255})
+			a := uint8((x + y) * 255 / (w + h - 2))
+			translucent.SetRGBA(x, y, color.RGBA{uint8(int(a) * x / (w - 1)), uint8(int(a) * y / (h - 1)), uint8(int(a) / 2), a})
 			nrgba.SetNRGBA(x-2, y+1, color.NRGBA{uint8(y * 9), v, uint8(x * 6), 255})
 			gray.SetGray(x, y, color.Gray{v})
 		}
@@ -121,7 +124,7 @@ func TestResizeReadsDecodedPicturesLikeAnyOtherImage(t *testing.T) {
 	for _, c := range []struct {
 		name string
 		src  image.Image
-	}{{"ycbcr", ycc}, {"rgba", rgba}, {"nrgba", nrgba}, {"gray", gray}} {
+	}{{"ycbcr", ycc}, {"rgba", rgba}, {"translucent rgba", translucent}, {"nrgba", nrgba}, {"gray", gray}} {
 		t.Run(c.name, func(t *testing.T) {
 			renditionsSamePixels(t, "the fast-path picture", imaging.Resize(c.src, 9), imaging.Resize(renditionsOpaque{c.src}, 9))
 		})
