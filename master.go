@@ -38,7 +38,7 @@ var ErrMasterFormat = errors.New("picturekit: master: not a jpeg, png or gif")
 // ErrMasterTooLarge is returned, before any decode, for a picture MakeMaster would scale that has more pixels than MaxPixels.
 var ErrMasterTooLarge = errors.New("picturekit: master: more pixels than MaxPixels")
 
-// MakeMaster returns the master of an uploaded picture. A JPEG or PNG whose long edge is over the policy's cap is turned upright by its EXIF orientation, scaled to the cap on its long edge and re-encoded in its own format with no metadata: a JPEG at MasterJPEGQuality, flattened on white, or a lossless PNG that keeps its alpha. A GIF, a picture at or under the cap, one whose short side would fall under MinMasterSide, and every picture when KeepOriginal is set are returned as received, with their stored sides. The same bytes and policy always give the same master.
+// MakeMaster returns the master of an uploaded picture. A JPEG or PNG whose long edge is over the policy's cap is turned upright by its EXIF orientation, scaled so its long edge is never above the cap and re-encoded in its own format with no metadata: a JPEG at MasterJPEGQuality, flattened on white, or a lossless PNG that keeps its alpha. A GIF, a picture at or under the cap, one whose short side would fall under MinMasterSide, and every picture when KeepOriginal is set are returned as received, with their stored sides. The same bytes and policy always give the same master.
 func MakeMaster(data []byte, p MasterPolicy) (Master, error) {
 	cfg, format, err := image.DecodeConfig(bytes.NewReader(data))
 	if err != nil {
