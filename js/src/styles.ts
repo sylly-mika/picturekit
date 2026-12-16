@@ -419,7 +419,6 @@ export const PICTUREKIT_CSS = `@layer theme, base, picturekit, components, utili
   :where(.pk-gallery-corner button) { background: var(--color-card, light-dark(#ffffff, hsl(0 0% 10%))); }
   :where(.pk-gallery button:hover:not(:disabled)) { background: var(--color-accent, light-dark(#f5f5f5, hsl(0 0% 14%))); }
   :where(.pk-gallery button:disabled) { opacity: 0.4; cursor: default; }
-  :where(.pk-gallery-grip) { cursor: grab; touch-action: none; }
   :where(.pk-gallery :focus-visible) { outline: 2px solid var(--color-ring, light-dark(#171717, hsl(0 0% 70%))); outline-offset: 2px; }
   :where(.pk-gallery-empty) { margin: 0; color: var(--color-muted-foreground, light-dark(#737373, hsl(0 0% 64%))); }
   :where(.pk-gallery-error) { margin: 0; color: var(--color-destructive, #dc2626); }

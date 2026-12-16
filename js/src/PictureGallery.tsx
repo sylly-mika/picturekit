@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import {
   galleryReducer,
   initGallery,
@@ -70,9 +70,10 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
   const [error, setError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
+  const [syncedKey, setSyncedKey] = useState<string | null>(null);
 
-  const itemIds = props.items.map((item) => item.id);
-  const itemsKey = JSON.stringify(itemIds);
+  const itemsKey = JSON.stringify(props.items.map((item) => item.id));
+  const itemIds = useMemo<string[]>(() => JSON.parse(itemsKey), [itemsKey]);
   const grab = core.grab;
   const shownIds: readonly string[] = grab ? grab.order : held && held.base === itemsKey ? held.ids : itemIds;
   const shown = shownIds.flatMap((id) => props.items.filter((item) => item.id === id));
@@ -97,9 +98,10 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
     };
   }, []);
 
-  useLayoutEffect(() => {
+  if (syncedKey !== itemsKey) {
+    setSyncedKey(itemsKey);
     setCore((state) => galleryReducer(state, { type: "sync", ids: itemIds }));
-  }, [itemsKey]);
+  }
 
   useLayoutEffect(() => {
     const pending = removal.current;
@@ -110,11 +112,16 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
     const tile = tiles[Math.min(pending.index, tiles.length - 1)];
     const grip = tile?.querySelector<HTMLButtonElement>(".pk-gallery-grip");
     (grip ?? root)?.focus();
-  }, [itemsKey]);
+  }, [itemIds]);
+
+  const shownRef = useRef(shownIds);
+  useLayoutEffect(() => {
+    shownRef.current = shownIds;
+  });
 
   useLayoutEffect(() => {
     if (!focusTarget || !rootRef.current) return;
-    const tile = Array.from(rootRef.current.querySelectorAll<HTMLLIElement>(".pk-gallery-tile"))[shownIds.indexOf(focusTarget.id)];
+    const tile = Array.from(rootRef.current.querySelectorAll<HTMLLIElement>(".pk-gallery-tile"))[shownRef.current.indexOf(focusTarget.id)];
     const buttons = tile ? Array.from(tile.querySelectorAll<HTMLButtonElement>(".pk-gallery-actions button")) : [];
     const control = focusTarget.control === "earlier" ? buttons[1] : focusTarget.control === "later" ? buttons[2] : buttons[0];
     (control && !control.disabled ? control : buttons[0])?.focus();
