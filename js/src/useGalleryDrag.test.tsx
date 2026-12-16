@@ -115,6 +115,23 @@ describe("pointer drag on the gallery grip", () => {
     expect(onReorder).toHaveBeenCalledWith(["b", "a", "c"]);
   });
 
+  it.each<[string, number, number, string[]]>([
+    ["x=0 is the left edge, inside", 0, 45, ["c", "a", "b"]],
+    ["y=0 is the top edge, inside", 45, 0, ["c", "a", "b"]],
+    ["x=89 is the last column, inside", 89, 45, ["c", "a", "b"]],
+    ["x=90 is the right edge, outside", 90, 45, ["a", "b", "c"]],
+    ["y=89 is the last row, inside", 45, 89, ["c", "a", "b"]],
+    ["y=90 is the bottom edge, outside", 45, 90, ["a", "b", "c"]],
+  ])("hit-tests tile a half-open at its edges: %s", (_name, x, y, expected) => {
+    placeTiles();
+    renderGallery();
+    press(grip("c.jpg"), 245, 45);
+    moveTo(250, 45);
+    moveTo(x, y);
+    expect(order()).toEqual(expected);
+    release();
+  });
+
   it.each<[string, number, number]>([
     ["a secondary button", 2, 245],
     ["a move under 4 px", 0, 48],
