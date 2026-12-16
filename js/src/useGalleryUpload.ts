@@ -144,6 +144,8 @@ export function useGalleryUpload(options: GalleryUploadOptions): GalleryUpload {
       }
     }
     if (onUpload === undefined) {
+      // WHY: a file that leaves the queue without a notice would look added, so each queued file is reported first.
+      for (const queued of [file, ...queue.current]) skip(current, queued, messages.uploadUnavailable, queued);
       queue.current = [];
       run.current = null;
       publish();

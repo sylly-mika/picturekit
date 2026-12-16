@@ -244,6 +244,22 @@ it("adds a batch dropped during a run to the same run", async () => {
   expect(onUpload.mock.calls.map((call) => call[0].name)).toEqual(["a1.jpg", "a2.jpg", "b1.jpg"]);
 });
 
+it("reports each queued file when the upload callback goes away", async () => {
+  const running = deferred<GalleryUploadResult>();
+  const onUpload = vi.fn(uploadOk).mockReturnValueOnce(running.promise);
+  const { container, rerender } = gallery({ onUpload });
+  fireEvent.drop(root(container), filesEvent([fileOf("r.jpg")]));
+  fireEvent.drop(root(container), filesEvent([fileOf("a2.jpg"), fileOf("a1.jpg")]));
+  rerender(element({ onUpload: undefined }));
+  await act(async () => {
+    running.resolve({ ok: true, id: "n1" });
+  });
+  await waitFor(() => expect(screen.getByText("a1.jpg was not added: uploading is not available right now")).toBeTruthy());
+  expect(screen.getByText("a2.jpg was not added: uploading is not available right now")).toBeTruthy();
+  expect(container.querySelectorAll(".pk-gallery-notices li")).toHaveLength(2);
+  expect(onUpload).toHaveBeenCalledTimes(1);
+});
+
 it.each([
   { names: ["d.jpg"], id: "m1", dup: "d.jpg" },
   { names: ["d1.jpg", "d2.jpg"], id: "n9", dup: "d2.jpg" },

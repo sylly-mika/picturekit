@@ -20,6 +20,7 @@ export const defaultGalleryMessages = {
   retry: "Retry {name}",
   tooLarge: "the file is larger than {max}",
   full: "the gallery holds at most {max} pictures",
+  uploadUnavailable: "uploading is not available right now",
   duplicate: "{name} is already in the gallery",
   processing: "Processing",
   processingFailed: "Copies not made",
