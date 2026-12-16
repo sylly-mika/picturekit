@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type RefObject } from "react";
 import type { GalleryItem, GalleryUploadResult } from "./core/gallery.js";
 import type { GalleryMessages } from "./galleryMessages.js";
 import { formatMessage } from "./messages.js";
@@ -54,7 +54,9 @@ function hasFiles(data: DataTransfer | null | undefined): boolean {
 // WHY: K3's reducer leaves refused files out of the total and checks room when a batch is added, while the send-time check needs the latest items, so the queue lives here.
 export function useGalleryUpload(options: GalleryUploadOptions): GalleryUpload {
   const latest = useRef(options);
-  latest.current = options;
+  useLayoutEffect(() => {
+    latest.current = options;
+  });
   const mounted = useRef(false);
   const queue = useRef<File[]>([]);
   const sending = useRef(false);
@@ -67,6 +69,11 @@ export function useGalleryUpload(options: GalleryUploadOptions): GalleryUpload {
   const [refusals, setRefusals] = useState(0);
   const [dropping, setDropping] = useState(false);
   const blocked = Boolean(options.addBlocked);
+  const [wasBlocked, setWasBlocked] = useState(blocked);
+  if (blocked !== wasBlocked) {
+    setWasBlocked(blocked);
+    if (!blocked) setRefusals(0);
+  }
 
   useEffect(() => {
     mounted.current = true;
@@ -74,10 +81,6 @@ export function useGalleryUpload(options: GalleryUploadOptions): GalleryUpload {
       mounted.current = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!blocked) setRefusals(0);
-  }, [blocked]);
 
   function publish(): void {
     const current = run.current;
