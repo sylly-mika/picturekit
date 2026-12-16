@@ -173,6 +173,22 @@ describe("pointer drag on the gallery grip", () => {
     expect(onReorder).not.toHaveBeenCalled();
   });
 
+  it("ignores a pointer drag that starts during a keyboard grab", () => {
+    placeTiles();
+    const { onReorder } = renderGallery();
+    fireEvent.keyDown(grip("a.jpg"), { key: "Enter" });
+    const announced = live().textContent;
+    expect(announced).toBe("a.jpg picked up, position 1 of 3.");
+    const focused = document.activeElement;
+    press(grip("b.jpg"), 145, 45);
+    moveTo(245, 45);
+    expect(order()).toEqual(["a", "b", "c"]);
+    expect(live().textContent).toBe(announced);
+    expect(document.activeElement).toBe(focused);
+    release();
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
   it("calls nothing after the gallery unmounts mid-drag", () => {
     placeTiles();
     const { onReorder, unmount } = renderGallery();

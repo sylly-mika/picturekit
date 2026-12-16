@@ -145,10 +145,12 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
     setAnnouncement(formatMessage(template, { name: nameOf(id), position: order.indexOf(id) + 1, count: order.length }));
   }
 
-  function pickUp(id: string) {
+  function pickUp(id: string): boolean {
+    if (grab) return false;
     setError(null);
     setCore(galleryReducer(core, { type: "grab", ids: shownIds, id }));
     say(messages.pickedUp, id, shownIds);
+    return true;
   }
 
   function moveGrab(grabbed: GalleryGrab, to: number) {

@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 
 export interface GalleryDragHandlers {
   ids: readonly string[];
-  onGrab(id: string): void;
+  onGrab(id: string): boolean;
   onMove(id: string, to: number): void;
   onDrop(id: string): void;
   onCancel(id: string): void;
@@ -133,7 +133,11 @@ export function useGalleryDrag(handlers: GalleryDragHandlers): GalleryDrag {
         if (Math.hypot(event.clientX - current.x0, event.clientY - current.y0) < DRAG_START_PX) return;
         current.active = true;
         // WHY: the hit test of this move reads the handlers, so the grab must be rendered before it.
-        flushSync(() => latest.current.onGrab(current.id));
+        const grabbed = flushSync(() => latest.current.onGrab(current.id));
+        if (!grabbed) {
+          detachDrag();
+          return;
+        }
         current.grip.focus({ preventScroll: true });
         setDraggingId(current.id);
       }
