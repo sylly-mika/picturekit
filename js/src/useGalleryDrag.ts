@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { flushSync } from "react-dom";
 
 export interface GalleryDragHandlers {
   ids: readonly string[];
@@ -131,7 +132,8 @@ export function useGalleryDrag(handlers: GalleryDragHandlers): GalleryDrag {
       if (!current.active) {
         if (Math.hypot(event.clientX - current.x0, event.clientY - current.y0) < DRAG_START_PX) return;
         current.active = true;
-        latest.current.onGrab(current.id);
+        // WHY: the hit test of this move reads the handlers, so the grab must be rendered before it.
+        flushSync(() => latest.current.onGrab(current.id));
         current.grip.focus({ preventScroll: true });
         setDraggingId(current.id);
       }
