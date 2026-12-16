@@ -35,10 +35,22 @@ export function usePendingRefresh(
 
   function ask(id: string, run: Run) {
     run.timer = undefined;
-    refreshRef.current(id).then(
+    let asked: Promise<GalleryItem>;
+    try {
+      asked = refreshRef.current(id);
+    } catch {
+      finish(id, run, false);
+      return;
+    }
+    asked.then(
       (item) => {
         if (!run.live) return;
-        onItemRef.current(item);
+        try {
+          onItemRef.current(item);
+        } catch {
+          finish(id, run, false);
+          return;
+        }
         finish(id, run, item.renditions_state === "pending");
       },
       () => {

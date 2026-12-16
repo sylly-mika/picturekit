@@ -108,6 +108,30 @@ describe("usePendingRefresh", () => {
     });
   });
 
+  describe("ends the run when the refresh or the app throws", () => {
+    it("ends the run when refresh throws before it returns a promise", async () => {
+      const refresh = vi.fn((): Promise<GalleryItem> => {
+        throw new Error("down");
+      });
+      const onItem = vi.fn();
+      mount([item("id-a", "pending")], refresh, onItem);
+      await flush(40 * GALLERY_POLL_INTERVAL_MS);
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(onItem).not.toHaveBeenCalled();
+    });
+
+    it("ends the run when onItem throws and does not ask again", async () => {
+      const refresh = vi.fn(async (id: string) => item(id, "pending"));
+      const onItem = vi.fn(() => {
+        throw new Error("app failed");
+      });
+      mount([item("id-a", "pending")], refresh, onItem);
+      await flush(40 * GALLERY_POLL_INTERVAL_MS);
+      expect(onItem).toHaveBeenCalledTimes(1);
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe("stops when the app's list no longer shows the picture pending", () => {
     it("stops when the list shows the picture ready", async () => {
       const refresh = vi.fn(async (id: string) => item(id, "pending"));
