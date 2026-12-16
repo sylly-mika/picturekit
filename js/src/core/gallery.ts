@@ -121,7 +121,7 @@ export function galleryReducer(state: GalleryCoreState, action: GalleryAction): 
   }
 }
 
-function sameOrder(a: readonly string[], b: readonly string[]): boolean {
+export function sameOrder(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((id, i) => id === b[i]);
 }
 

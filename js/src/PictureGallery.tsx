@@ -3,6 +3,7 @@ import {
   galleryReducer,
   initGallery,
   moveId,
+  sameOrder,
   type GalleryCoreState,
   type GalleryGrab,
   type GalleryItem,
@@ -45,10 +46,6 @@ interface Removal {
 interface FocusTarget {
   id: string;
   control: "grip" | "earlier" | "later";
-}
-
-function sameOrder(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((id, i) => id === b[i]);
 }
 
 async function settle(call: () => Promise<GalleryResult>): Promise<GalleryResult> {
