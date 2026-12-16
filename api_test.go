@@ -69,13 +69,15 @@ func exportedNames(t *testing.T) []string {
 
 func TestTheExportedNamesAreExactlyThePublicAPI(t *testing.T) {
 	want := []string{
-		"Crop", "CropBox", "CropFits", "DecodeWebP", "Edit", "EncodeJPEG", "EncodeWebP",
-		"EncodeWebPAt", "ErrNoEncoder", "Flip", "FormatAVIF", "FormatJPEG", "FormatWebP",
-		"FrameOf", "HasAlpha", "IsPlainBackground", "JPEGQuality", "MakeRenditions",
-		"MaxPixels", "MaxRenditionWidth", "MinCropSide", "PickRendition", "ReadJPEGOrientation",
-		"Render", "Rendition", "RenditionFormat", "RenditionOptions", "RenditionSteps",
-		"RenditionStore", "RenditionWidths", "Resize", "Rotate", "Straighten", "StraightenFrame",
-		"Tone", "ToneLUT", "Upright",
+		"Crop", "CropBox", "CropFits", "DecodeWebP", "DefaultMasterLongEdge", "Edit", "EncodeJPEG",
+		"EncodeWebP", "EncodeWebPAt", "ErrMasterFormat", "ErrMasterTooLarge", "ErrNoEncoder", "Flip",
+		"FormatAVIF", "FormatJPEG", "FormatWebP", "FrameOf", "HasAlpha", "IsPlainBackground",
+		"JPEGQuality", "MakeMaster", "MakeRenditions", "Master", "MasterJPEGQuality", "MasterPolicy",
+		"MaxPixels", "MaxRenditionWidth", "MinCropSide", "MinMasterSide", "PickRendition",
+		"ReadJPEGOrientation", "Render", "Rendition", "RenditionFormat", "RenditionOptions",
+		"RenditionSteps", "RenditionStore", "RenditionWidths", "Resize", "Rotate", "Straighten",
+		"Settings", "Settings.Check", "Settings.Edit", "SettingsCrop",
+		"StraightenFrame", "Tone", "ToneLUT", "Upright",
 		"ValidBrightness", "ValidContrast", "ValidCropSize", "ValidFocal", "ValidRotation",
 		"ValidStraighten", "ValidWhitenTolerance", "WebPQuality", "Whiten",
 	}

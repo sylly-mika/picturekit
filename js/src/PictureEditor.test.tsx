@@ -359,6 +359,7 @@ describe("PictureEditor", () => {
       "--color-card",
       "--color-card-foreground",
       "--color-destructive",
+      "--color-destructive-foreground",
       "--color-foreground",
       "--color-muted-foreground",
       "--color-primary",

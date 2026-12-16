@@ -175,7 +175,7 @@ func parityRead(t *testing.T) (parityFile, []byte) {
 	t.Helper()
 	raw, err := os.ReadFile(parityPath)
 	if err != nil {
-		t.Fatalf("read %s: %v; run go test ./internal/imaging -run Parity -update", parityPath, err)
+		t.Fatalf("read %s: %v; run go test . -run Parity -update", parityPath, err)
 	}
 	var f parityFile
 	if err := json.Unmarshal(raw, &f); err != nil {
@@ -258,7 +258,7 @@ func TestParityFileMatchesTheGoPipeline(t *testing.T) {
 		t.Errorf("exact = %v, want %v", got.Exact, want.Exact)
 	}
 	if !bytes.Equal(fileRaw, raw) {
-		t.Errorf("%s is not in the form -update writes; run go test ./internal/imaging -run Parity -update", parityPath)
+		t.Errorf("%s is not in the form -update writes; run go test . -run Parity -update", parityPath)
 	}
 }
 

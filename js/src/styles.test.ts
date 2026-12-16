@@ -154,3 +154,53 @@ describe("the editor style sheet", () => {
     expect(open).toBeGreaterThan(phoneGroup);
   });
 });
+
+describe("the gallery style sheet", () => {
+  it("lays the gallery out as an auto-filling grid of 9rem columns", () => {
+    const grid = /:where\(\.pk-gallery-grid\) \{([^}]*)\}/.exec(PICTUREKIT_CSS)?.[1];
+    expect(grid).toContain("grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr))");
+  });
+
+  it("makes every gallery button at least the host hit target in both directions", () => {
+    const button = /:where\(\.pk-gallery button\) \{([^}]*)\}/.exec(PICTUREKIT_CSS)?.[1];
+    expect(button).toContain("min-inline-size: var(--hit-target-min, 44px)");
+    expect(button).toContain("min-block-size: var(--hit-target-min, 44px)");
+    const actions = /:where\(\.pk-gallery-actions\) \{([^}]*)\}/.exec(PICTUREKIT_CSS)?.[1];
+    expect(actions).toContain("minmax(var(--hit-target-min, 44px), 1fr)");
+  });
+
+  it("draws a focus ring at least 2px wide on the gallery's controls", () => {
+    const ring = /:where\(\.pk-gallery :focus-visible\) \{([^}]*)\}/.exec(PICTUREKIT_CSS)?.[1];
+    const width = /outline: (\d+)px solid/.exec(ring ?? "")?.[1];
+    expect(width).toBeDefined();
+    expect(Number(width)).toBeGreaterThanOrEqual(2);
+  });
+
+  it("keeps every gallery selector inside :where() in the picturekit layer", () => {
+    const matches = Array.from(PICTUREKIT_CSS.matchAll(/\.pk-gallery[\w-]*/g));
+    expect(matches.length).toBeGreaterThan(0);
+    const layer = PICTUREKIT_CSS.indexOf("@layer picturekit {");
+    const last = PICTUREKIT_CSS.lastIndexOf("}");
+    for (const match of matches) {
+      const at = match.index ?? -1;
+      expect(at).toBeGreaterThan(layer);
+      expect(at).toBeLessThan(last);
+      const lineStart = PICTUREKIT_CSS.lastIndexOf("\n", at) + 1;
+      expect(PICTUREKIT_CSS.slice(lineStart, at)).toContain(":where(");
+    }
+  });
+
+  it("lets the gallery grip take a touch drag and dims the dragged tile", () => {
+    expect(PICTUREKIT_CSS).toContain(":where(.pk-gallery [data-pk-grip]) { touch-action: none; cursor: grab; }");
+    expect(PICTUREKIT_CSS).toContain(":where(.pk-gallery [data-pk-dragging]) { opacity: 0.6; }");
+  });
+
+  it("places the processing badge in the top-end corner and fills the failed one", () => {
+    const badge = /:where\(\.pk-gallery-badge\) \{([^}]*)\}/.exec(PICTUREKIT_CSS)?.[1];
+    expect(badge).toContain("position: absolute");
+    expect(badge).toContain("inset-inline-end: 4px");
+    const failed = /:where\(\.pk-gallery-badge\[data-state="failed"\]\) \{([^}]*)\}/.exec(PICTUREKIT_CSS)?.[1];
+    expect(failed).toContain("background: var(--color-destructive, #dc2626)");
+    expect(failed).toContain("color: var(--color-destructive-foreground, #ffffff)");
+  });
+});

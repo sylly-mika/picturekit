@@ -3,9 +3,10 @@
 picturekit is a picture editor for web apps. It has two halves, released
 together under one version:
 
-- **npm** `@sylly-mika/picturekit`: the React editor dialog.
-- **Go** `github.com/sylly-mika/picturekit`: the edit settings, their checks
-  and the server-side rendering of an edited picture.
+- **npm** `@sylly-mika/picturekit`: the React editor dialog and the picture
+  gallery.
+- **Go** `github.com/sylly-mika/picturekit`: the edit settings, their checks,
+  the server-side rendering of an edited picture and the master of an upload.
 
 The browser preview and the Go render agree: both run the shared cases in
 `testdata/parity-v1.json`, and `testdata/golden-v1.json` holds the exact Go
@@ -20,25 +21,25 @@ Each app pins one exact version of both halves.
 Go:
 
 ```sh
-go get github.com/sylly-mika/picturekit@v0.2.1
+go get github.com/sylly-mika/picturekit@v0.3.0
 ```
 
 `go.mod` then requires exactly that version:
 
 ```
-require github.com/sylly-mika/picturekit v0.2.1
+require github.com/sylly-mika/picturekit v0.3.0
 ```
 
 npm, from the tarball on the GitHub release (no registry, no token):
 
 ```sh
-npm install --save-exact https://github.com/sylly-mika/picturekit/releases/download/v0.2.1/sylly-mika-picturekit-0.2.1.tgz
+npm install --save-exact https://github.com/sylly-mika/picturekit/releases/download/v0.3.0/sylly-mika-picturekit-0.3.0.tgz
 ```
 
 `package.json` then names that URL, and `package-lock.json` keeps it as the
 entry's `resolved` URL with its `integrity`. React (`react` and `react-dom`
-`^19.2.7`) is an optional peer, needed only for the editor export; the package
-installs nothing else.
+`^19.2.7`) is an optional peer, needed only for the editor and gallery
+exports; the package installs nothing else.
 
 ## Upgrading
 
@@ -147,11 +148,12 @@ a percent maps to the nearest whole value, so a typed 1% may show back as 2%.
 
 ## Styles
 
-The editor calls `usePicturekitStyles(nonce)` itself. The hook puts one
-`<style>` element, marked `data-picturekit-styles`, at the start of
-`document.head`, once per page, with the `nonce` when given. The rules sit in
-the CSS layer `picturekit` and use zero-specificity `:where()` selectors on
-`pk-` class names, so any app rule wins. The package ships no `.css` file.
+The editor and the gallery call `usePicturekitStyles(nonce)` themselves. The
+hook puts one `<style>` element, marked `data-picturekit-styles`, at the
+start of `document.head`, once per page, with the `nonce` when given. The
+rules sit in the CSS layer `picturekit` and use zero-specificity `:where()`
+selectors on `pk-` class names, so any app rule wins. The package ships no
+`.css` file.
 
 The editor reads these app CSS variables, each with a built-in fallback, and
 defines none of them:
@@ -162,6 +164,7 @@ defines none of them:
 - `--color-card`
 - `--color-card-foreground`
 - `--color-destructive`
+- `--color-destructive-foreground`: the text on a destructive fill, such as the failed badge.
 - `--color-foreground`
 - `--color-muted-foreground`
 - `--color-primary`
@@ -181,12 +184,75 @@ and the fallbacks that depend on the scheme use `light-dark()`. The editor is po
 The picture stage's surround, the checkerboard and the crop colours are the
 kit's own and do not follow the app's theme; the always-dark stage toolbar sets its own.
 
+## Using the gallery
+
+```tsx
+import { PictureGallery, usePendingRefresh } from "@sylly-mika/picturekit";
+
+usePendingRefresh(items, (id) => fetchPicture(id), (item) => replaceItem(item));
+
+<PictureGallery
+  items={items}
+  canWrite={canWrite}
+  renderThumbnail={(item) => <img src={thumbnailUrl(item.id)} alt="" />}
+  onReorder={(ids) => saveOrder(ids)}
+  onRemove={(id) => removePicture(id)}
+  onUpload={(file) => uploadPicture(file)}
+  onEdit={(id) => openEditor(id)}
+/>
+```
+
+`PictureGallery` is a picture grid the app controls. The app owns `items`,
+a list of `GalleryItem` in order, and changes it when a callback succeeds;
+the first item is the main picture. `onReorder` and `onRemove` each return a
+`Promise` of a `GalleryResult`, `{ ok: true }` or `{ ok: false, message }`;
+`onUpload` returns a `Promise` of a `GalleryUploadResult`, `{ ok: true, id }`
+or `{ ok: false, message }`; `onPickFromLibrary` and `onEdit` return nothing.
+The gallery shows the message of a refusal.
+
+| prop | what it does |
+|---|---|
+| `onReorder(ids)` | saves the whole new order, once per drop; Make main is a reorder with that id first |
+| `onRemove(id)` | removes one picture |
+| `onUpload(file)` | uploads one file and answers a `GalleryUploadResult` with the new id; without it there is no add button, no file drop and no paste |
+| `onPickFromLibrary()` | opens the app's own picker; without it there is no library button |
+| `onEdit(id)` | opens the app's editor; without it there is no Edit button, and a GIF tile shows it disabled |
+| `addBlocked` | a text that refuses add, drop and paste and says why; it also disables the library button |
+| `accept`, `maxBytes`, `maxItems` | the file types offered, the largest file and the most pictures |
+| `canWrite` | false shows the pictures with no control that changes them |
+
+Every tile has the same controls in the same places, except that the first
+tile shows the main mark instead of a Make main button. A control that cannot
+act is disabled, not hidden. A tile's grip reorders with a pointer or
+the keyboard: Space or Enter picks the picture up, the arrow keys move it,
+Home and End move it to either end, Space or Enter drops it and Escape puts
+it back. A live region says each step. Files dropped on the gallery or
+pasted into it are uploaded one at a time, with progress and a retry for a
+file the app refused or failed, not for one over `maxBytes`.
+
+The gallery never writes: it calls the app's callbacks, and the app owns every
+write. A pointer drag starts after the pointer has moved 4 px. Each tile
+carries `data-pk-tile` with its id, the grip carries `data-pk-grip`, and the
+tile being dragged carries `data-pk-dragging`; an app may style them.
+
+An item's `renditions_state` is a `GalleryState`: a `pending` item shows a
+Processing badge and a `failed` one shows Copies not made.
+`usePendingRefresh(items, refresh, onItem)` calls `refresh(id)` for each
+`pending` item `GALLERY_POLL_INTERVAL_MS` (3000 ms) after it starts and again
+3000 ms after each answer, at most `GALLERY_POLL_LIMIT` (40) times, and hands
+each answer to `onItem`.
+
 ## Text
 
 The editor's English text is `defaultPictureMessages`, a flat object of keys.
 Pass `messages`, a `Partial<PictureMessages>`, to replace any key; keys you
 leave out keep the English. Keep a key's `{name}` placeholders, such as
 `{width}` and `{height}`, in your text: the editor fills them in.
+
+The gallery's English text is `defaultGalleryMessages`, a flat object of keys.
+Pass `messages`, a `Partial<GalleryMessages>`, to replace any key; keys you
+leave out keep the English. Keep a key's `{name}` placeholders in your text:
+the gallery fills them in.
 
 ## Pictures at several widths
 
@@ -210,6 +276,20 @@ smallest first, joined by a comma and a space, and an empty string when no
 width is stored; `href` takes a width and must give a URL with no whitespace.
 The Go `PickRendition` follows the same rule: an entry that is not whole or is
 below 1 is ignored. Both run the cases in `testdata/picker-v1.json`.
+
+## Masters
+
+An app stores an upload as its master. `MakeMaster(data, MasterPolicy{})`
+caps a JPEG or PNG at 1920 px on its long edge (`DefaultMasterLongEdge`):
+it turns the picture upright, scales it and encodes it again with no
+metadata, a JPEG at quality 90 (`MasterJPEGQuality`) on white and a PNG
+lossless. A GIF, a picture at or under the cap, and one whose short side
+would fall under 16 px (`MinMasterSide`) are kept as received, metadata
+included, and the `Master` has `Made` false. Set `LongEdge` for another cap,
+or `KeepOriginal` to keep every upload as received. `ErrMasterFormat` means
+the bytes are not a JPEG, PNG or GIF; `ErrMasterTooLarge` means a picture to
+scale has more pixels than `MaxPixels`, and the app decides what to store.
+The policy runs only at upload: a picture stored before it keeps its bytes.
 
 ## Memory
 
@@ -236,16 +316,24 @@ repeats the measurement under that limit and fails over 512 MiB or 4 minutes.
 npm, `@sylly-mika/picturekit`:
 
 - Editor: `PictureEditor`, `usePicturekitStyles`, `defaultPictureMessages`.
+- Gallery: `PictureGallery`, a picture grid the app controls: main mark,
+  reorder by pointer, keyboard and buttons, add, edit, remove and a
+  processing badge; `usePendingRefresh`, `GALLERY_POLL_INTERVAL_MS` and
+  `GALLERY_POLL_LIMIT` poll the pictures still being processed.
 - Core, for apps that render or poll on their own: `DEFAULT_EDIT`,
   `UNDO_DEPTH`, `editDraftReducer`, `fromMedia`, `isDirty`, `toPatch`,
   `renderEdit`, `previewEdit`, `PREVIEW_MAX_SIDE`, `useEditSource`,
   `EDIT_SOURCE_POLL_INTERVAL_MS`, `EDIT_SOURCE_POLL_LIMIT`.
+- `defaultGalleryMessages`: the gallery's English texts, as a starting point for overrides.
+- `galleryReducer`: the headless gallery state (grab, reorder, drop and cancel).
+- `moveId`: returns a copy of an id list with one id moved to a new index.
 - Images, from the subpath `@sylly-mika/picturekit/images` (no `"use client"`,
   no React): `pickRendition`, `renditionSrcSet`.
 - Types: `PictureEditorProps`, `PictureRecord`, `PictureSettings`,
   `PictureSettingsPatch`, `PictureCrop`, `PictureRotation`, `PictureKind`,
   `PictureKindName`, `PictureLink`, `PictureSourceApi`, `PicturePlace`,
-  `PictureSaveResult`, `PictureMessages`, `EditorMode`.
+  `PictureSaveResult`, `PictureMessages`, `EditorMode`, `PictureGalleryProps`,
+  `GalleryItem`, `GalleryState`, `GalleryResult`, `GalleryUploadResult`, `GalleryMessages`.
 
 Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
 
@@ -270,10 +358,23 @@ Go, `github.com/sylly-mika/picturekit`, package `picturekit`:
   every encoded picture and its `Rendition` record to a `RenditionStore`. A
   format with no encoder returns `ErrNoEncoder`. It reads no EXIF: turn the
   picture with `Upright` first.
+- Masters: `MakeMaster` turns an uploaded JPEG or PNG whose long edge is over
+  the cap of a `MasterPolicy` into a `Master`: turned upright, scaled so its
+  long edge is never above the cap and re-encoded in its own format with no metadata, a
+  JPEG at `MasterJPEGQuality` and a PNG lossless. A GIF, a picture at or under
+  the cap, and one whose short side would fall under `MinMasterSide` are kept
+  as received. The cap is `DefaultMasterLongEdge` unless the policy sets one.
+  Bytes that are not a JPEG, PNG or GIF return `ErrMasterFormat`; a picture to
+  scale with more pixels than `MaxPixels` returns `ErrMasterTooLarge`.
 - Checks on saved values: `ValidRotation`, `ValidStraighten`, `ValidFocal`,
   `ValidBrightness`, `ValidContrast`, `ValidWhitenTolerance`, `ValidCropSize`,
   `CropFits`, `CropBox`, `FrameOf`, `MaxPixels`, `MinCropSide`. Each check
   answers true or false; the app keeps its own refusal text.
+- Saved settings: `Settings` holds the editor's saved settings in the JSON
+  names the editor sends, with the crop as a `SettingsCrop`. `Settings.Edit`
+  turns them into an `Edit` for a picture's EXIF orientation. `Settings.Check`
+  answers the first field that fails and its code, `invalid_format` or
+  `too_short`, or two empty strings.
 
 ## Releasing
 

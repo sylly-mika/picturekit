@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.0
+
+Gallery and master policy: a picture manager for a React app with a Go backend, and a default that stores a lightweight master. A saved setting renders the same picture as in v0.2.0: `testdata/golden-v1.json` and `testdata/parity-v1.json` are unchanged.
+
+- npm: `PictureGallery` and its headless core, with `defaultGalleryMessages`, from the root entry. The subpaths are unchanged.
+- go: `MasterPolicy` with `LongEdge` (1920 by default) and `KeepOriginal` (false by default). An upload is stored as its master unless `KeepOriginal` is set; a picture stored before this release is unchanged.
+- go: MakeMaster stores a JPEG master at quality 90 and a PNG master lossless; a GIF, and a picture at or under the cap, are kept as received.
+- go: Settings, with Edit and Check, the saved settings of the editor for a Go backend.
+
 ## v0.2.1
 
 Faster renditions. No API change.
