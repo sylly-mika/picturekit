@@ -65,6 +65,20 @@ function status(): string | null {
   return screen.getByRole("status").textContent;
 }
 
+function expectMainMark(name: string) {
+  const names = shown();
+  expect(names[0]).toBe(name);
+  tiles().forEach((tile, index) => {
+    if (index === 0) {
+      expect(within(tile).getByText("Main picture")).toBeTruthy();
+      expect(within(tile).queryByRole("button", { name: /the main picture/ })).toBeNull();
+    } else {
+      expect(within(tile).getByRole("button", { name: `Make ${names[index]} the main picture` })).toBeTruthy();
+      expect(within(tile).queryByText("Main picture")).toBeNull();
+    }
+  });
+}
+
 afterEach(() => {
   cleanup();
   document.querySelectorAll("style[data-picturekit-styles]").forEach((style) => style.remove());
@@ -90,6 +104,30 @@ describe("PictureGallery", () => {
         [`Remove ${name}`, false],
       ]);
     });
+  });
+
+  it("keeps the main mark on the first tile after a Move button", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Move b.jpg earlier" }));
+    expect(shown()).toEqual(["b.jpg", "a.jpg", "c.jpg"]);
+    expectMainMark("b.jpg");
+  });
+
+  it("keeps the main mark on the first tile after a keyboard drop", async () => {
+    const { user } = setup();
+    grip("b.jpg").focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard("{ArrowLeft}{Enter}");
+    expect(shown()).toEqual(["b.jpg", "a.jpg", "c.jpg"]);
+    expectMainMark("b.jpg");
+  });
+
+  it("moves the main mark to the next first tile after removing the first picture", async () => {
+    const { user, remove } = setup();
+    await user.click(screen.getByRole("button", { name: "Remove a.jpg" }));
+    await waitFor(() => expect(shown()).toEqual(["b.jpg", "c.jpg"]));
+    expect(remove).toHaveBeenCalledWith("id-a");
+    expectMainMark("b.jpg");
   });
 
   it("shows the empty text and no list when there are no items", () => {
