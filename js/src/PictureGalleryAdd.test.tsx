@@ -367,7 +367,7 @@ it("sends nothing more after unmount", async () => {
   expect(onUpload).toHaveBeenCalledTimes(1);
 });
 
-it("chooses the same file twice", () => {
+it("chooses the same file twice", async () => {
   const onUpload = vi.fn(uploadOk);
   const { container } = gallery({ onUpload });
   const input = fileInput(container)!;
@@ -375,6 +375,8 @@ it("chooses the same file twice", () => {
   Object.defineProperty(input, "value", { set, get: () => "", configurable: true });
   fireEvent.change(input, { target: { files: [fileOf("a.jpg")] } });
   expect(set).toHaveBeenCalledWith("");
+  fireEvent.change(input, { target: { files: [fileOf("a.jpg")] } });
+  await waitFor(() => expect(onUpload).toHaveBeenCalledTimes(2));
 });
 
 it("keeps the drop highlight until the drag leaves the gallery", () => {
