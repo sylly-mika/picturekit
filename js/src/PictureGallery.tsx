@@ -13,6 +13,7 @@ import { mergeGalleryMessages, type GalleryMessages } from "./galleryMessages.js
 import { formatMessage } from "./messages.js";
 import { usePicturekitStyles } from "./styles.js";
 import { useGalleryDrag } from "./useGalleryDrag.js";
+import { useGalleryUpload } from "./useGalleryUpload.js";
 
 export interface PictureGalleryProps {
   items: GalleryItem[];
@@ -61,6 +62,15 @@ async function settle(call: () => Promise<GalleryResult>): Promise<GalleryResult
 export function PictureGallery(props: PictureGalleryProps): ReactElement {
   usePicturekitStyles(props.nonce);
   const messages = mergeGalleryMessages(props.messages);
+  const upload = useGalleryUpload({
+    items: props.items,
+    canWrite: props.canWrite,
+    onUpload: props.onUpload,
+    addBlocked: props.addBlocked,
+    maxBytes: props.maxBytes,
+    maxItems: props.maxItems,
+    messages,
+  });
   const hintId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const alive = useRef(true);
@@ -239,7 +249,17 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
   }
 
   return (
-    <div className="pk-gallery" ref={rootRef} tabIndex={-1}>
+    <div
+      className="pk-gallery"
+      ref={rootRef}
+      tabIndex={-1}
+      data-pk-dropping={upload.dropping ? "" : undefined}
+      onDragEnter={upload.onDragOver}
+      onDragOver={upload.onDragOver}
+      onDragLeave={upload.onDragLeave}
+      onDrop={upload.onDrop}
+      onPaste={upload.onPaste}
+    >
       <span id={hintId} className="pk-sr-only">
         {messages.grabHint}
       </span>
@@ -332,6 +352,62 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
             </li>
           ))}
         </ul>
+      )}
+      {props.canWrite && (props.onUpload || props.onPickFromLibrary) && (
+        <div className="pk-gallery-add">
+          {props.onUpload && (
+            <>
+              <button type="button" className="pk-gallery-add-button" ref={upload.addRef} onClick={upload.openChooser}>
+                {messages.add}
+              </button>
+              <input
+                ref={upload.inputRef}
+                type="file"
+                multiple
+                hidden
+                tabIndex={-1}
+                accept={props.accept}
+                onChange={upload.onInputChange}
+              />
+            </>
+          )}
+          {props.onPickFromLibrary && (
+            <button type="button" disabled={Boolean(props.addBlocked)} onClick={() => props.onPickFromLibrary?.()}>
+              {messages.fromLibrary}
+            </button>
+          )}
+          {props.onUpload &&
+            (props.addBlocked ? (
+              <p key={upload.refusals} className="pk-gallery-blocked" role={upload.refusals > 0 ? "alert" : undefined}>
+                {props.addBlocked}
+              </p>
+            ) : (
+              <p className="pk-gallery-hint">{messages.dropHint}</p>
+            ))}
+        </div>
+      )}
+      {props.canWrite && (
+        <>
+          <p className="pk-gallery-progress" aria-live="polite">
+            {upload.progress}
+          </p>
+          <div className="pk-gallery-notices" aria-live="polite">
+            {upload.notices.length > 0 && (
+              <ul>
+                {upload.notices.map((notice) => (
+                  <li key={notice.key}>
+                    {notice.text}
+                    {notice.retryName !== null && (
+                      <button type="button" onClick={() => upload.retry(notice.key)}>
+                        {formatMessage(messages.retry, { name: notice.retryName })}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
       )}
       {error !== null && (
         <p className="pk-gallery-error" role="alert">

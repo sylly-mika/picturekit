@@ -424,6 +424,9 @@ export const PICTUREKIT_CSS = `@layer theme, base, picturekit, components, utili
   :where(.pk-gallery-error) { margin: 0; color: var(--color-destructive, #dc2626); }
   :where(.pk-gallery [data-pk-grip]) { touch-action: none; cursor: grab; }
   :where(.pk-gallery [data-pk-dragging]) { opacity: 0.6; }
+  :where(.pk-gallery-add) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 12px; }
+  :where(.pk-gallery-add > button) { min-block-size: var(--hit-target-min, 44px); }
+  :where(.pk-gallery[data-pk-dropping]) { outline: 2px dashed var(--color-primary, #171717); outline-offset: 4px; }
 }`;
 
 export function usePicturekitStyles(nonce?: string): void {
