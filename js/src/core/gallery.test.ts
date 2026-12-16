@@ -277,8 +277,9 @@ describe("gallery core", () => {
     expect(s.total).toBe(2);
   });
 
-  it.each<[GalleryAction[], string[], number, number]>([
+  it.each<[string, GalleryAction[], string[], number, number]>([
     [
+      "a retry after the other file finished starts the failed file at once",
       [
         { type: "add", files: [pic("p.jpg"), pic("q.jpg")], ids: [...IDS] },
         { type: "uploaded", key: 1, result: { ok: false, message: "server said no" }, ids: [...IDS] },
@@ -290,6 +291,7 @@ describe("gallery core", () => {
       1,
     ],
     [
+      "a retry while the other file is still uploading queues the failed file behind it",
       [
         { type: "add", files: [pic("p.jpg"), pic("q.jpg")], ids: [...IDS] },
         { type: "uploaded", key: 1, result: { ok: false, message: "server said no" }, ids: [...IDS] },
@@ -300,6 +302,7 @@ describe("gallery core", () => {
       3,
     ],
     [
+      "a retry at the item limit keeps the file failed as full",
       [
         { type: "add", files: [pic("p.jpg"), pic("q.jpg")], ids: [...IDS] },
         { type: "uploaded", key: 1, result: { ok: false, message: "server said no" }, ids: [...IDS] },
@@ -311,6 +314,7 @@ describe("gallery core", () => {
       2,
     ],
     [
+      "a retry of a file still uploading with room left changes nothing",
       [
         { type: "add", files: [pic("p.jpg")], ids: [...IDS], maxItems: 4 },
         { type: "retry", key: 1, ids: ["a"], maxItems: 4 },
@@ -319,7 +323,7 @@ describe("gallery core", () => {
       0,
       1,
     ],
-  ])("retry queues a failed file again when there is room", (actions, queued, done, total) => {
+  ])("%s", (_title, actions, queued, done, total) => {
     const s = run(initGallery(), ...actions);
     expect(queue(s)).toEqual(queued);
     expect(s.uploads[0].message).toBe("");
@@ -327,11 +331,19 @@ describe("gallery core", () => {
     expect(s.total).toBe(total);
   });
 
-  it("retry queues a failed file again when there is room", () => {
+  it("a retry is refused for a file that is still uploading or is too large", () => {
     const full = run(initGallery(), { type: "add", files: [pic("p.jpg")], ids: [...IDS], maxItems: 4 });
     expect(run(full, { type: "retry", key: 1, ids: [...IDS], maxItems: 4 })).toBe(full);
     const tooLarge = run(initGallery(), { type: "add", files: [pic("big.jpg", 11)], ids: [...IDS], maxBytes: 10 });
     expect(run(tooLarge, { type: "retry", key: 1, ids: [...IDS] })).toBe(tooLarge);
+  });
+
+  it("a retry queues the failed file again where retry is offered", () => {
+    const s = run(afterFailure(), { type: "retry", key: 1, ids: [...IDS] });
+    expect(queue(s)).toEqual(["1 p.jpg queued -", "2 q.jpg uploading -"]);
+    expect(s.uploads[0].message).toBe("");
+    expect(s.done).toBe(1);
+    expect(s.total).toBe(3);
   });
 
   it("dismiss removes a failure or a notice", () => {
