@@ -354,3 +354,76 @@ describe("PictureGallery", () => {
     expect(styles[0].textContent).toContain(".pk-gallery-grid");
   });
 });
+
+describe("PictureGallery badge and Edit", () => {
+  function badge(tile: HTMLElement): [string | null, string | null] {
+    const el = tile.querySelector<HTMLElement>(".pk-gallery-badge");
+    return el ? [el.getAttribute("data-state"), el.textContent] : [null, null];
+  }
+
+  it.each([true, false])("shows each tile's copies state whether or not the app can write (canWrite %s)", (canWrite) => {
+    const items: GalleryItem[] = [
+      { id: "id-a", name: "a.jpg", media_type: "image/jpeg", renditions_state: "pending" },
+      { id: "id-b", name: "b.jpg", media_type: "image/jpeg", renditions_state: "failed" },
+      { id: "id-c", name: "c.jpg", media_type: "image/jpeg", renditions_state: "ready" },
+      { id: "id-d", name: "d.jpg", media_type: "image/jpeg", renditions_state: "none" },
+    ];
+    render(
+      <PictureGallery
+        items={items}
+        canWrite={canWrite}
+        renderThumbnail={(item) => <span>{item.name}</span>}
+        onReorder={vi.fn(async () => ({ ok: true }) as GalleryResult)}
+        onRemove={vi.fn(async () => ({ ok: true }) as GalleryResult)}
+        onEdit={vi.fn()}
+        messages={{ processing: "Apstrādā" }}
+      />,
+    );
+    expect(tiles().map(badge)).toEqual([
+      ["pending", "Apstrādā"],
+      ["failed", "Copies not made"],
+      [null, null],
+      [null, null],
+    ]);
+    if (canWrite) expect(screen.getAllByRole("button", { name: /^Edit / })).toHaveLength(4);
+    else expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("puts Edit between Move later and Remove only when the app passes onEdit", () => {
+    const items: GalleryItem[] = [
+      { id: "id-a", name: "a.jpg", media_type: "image/jpeg", renditions_state: "ready" },
+      { id: "id-b", name: "b.png", media_type: "image/png", renditions_state: "ready" },
+      { id: "id-c", name: "c.gif", media_type: "image/gif", renditions_state: "ready" },
+    ];
+    setup(items, { onEdit: vi.fn() });
+    tiles().forEach((tile, i) => {
+      const n = items[i].name;
+      expect(actions(tile).map((b) => [b.getAttribute("aria-label"), b.disabled])).toEqual([
+        [`Reorder ${n}`, false],
+        [`Move ${n} earlier`, i === 0],
+        [`Move ${n} later`, i === 2],
+        [`Edit ${n}`, n === "c.gif"],
+        [`Remove ${n}`, false],
+      ]);
+    });
+    cleanup();
+    setup(items);
+    expect(screen.queryAllByRole("button", { name: /^Edit / })).toHaveLength(0);
+    tiles().forEach((tile) => expect(actions(tile)).toHaveLength(4));
+  });
+
+  it("opens the editor through onEdit and cancels a held grab", async () => {
+    const onEdit = vi.fn();
+    const { user, reorder, remove } = setup(ITEMS, { onEdit });
+    grip("b.jpg").focus();
+    await user.keyboard(" ");
+    await user.keyboard("{ArrowRight}");
+    await user.click(screen.getByRole("button", { name: "Edit a.jpg" }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit).toHaveBeenCalledWith("id-a");
+    expect(status()).toBe("Reorder cancelled. b.jpg is back at position 2 of 3.");
+    expect(shown()).toEqual(["a.jpg", "b.jpg", "c.jpg"]);
+    expect(reorder).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+  });
+});

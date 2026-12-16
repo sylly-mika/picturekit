@@ -251,6 +251,12 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
     });
   }
 
+  function editItem(id: string) {
+    setError(null);
+    if (grab) cancelGrab(grab);
+    props.onEdit?.(id);
+  }
+
   return (
     <div
       className="pk-gallery"
@@ -279,6 +285,16 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
               data-grabbed={grab?.id === item.id ? "" : undefined}
             >
               <div className="pk-gallery-thumb">{props.renderThumbnail(item)}</div>
+              {item.renditions_state === "pending" && (
+                <span className="pk-gallery-badge" data-state="pending">
+                  {messages.processing}
+                </span>
+              )}
+              {item.renditions_state === "failed" && (
+                <span className="pk-gallery-badge" data-state="failed">
+                  {messages.processingFailed}
+                </span>
+              )}
               <div className="pk-gallery-corner">
                 {index === 0 ? (
                   <span className="pk-gallery-main">{messages.main}</span>
@@ -341,6 +357,18 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
                       <path d="M9 6l6 6-6 6" stroke="currentColor" fill="none" strokeWidth="1.5" />
                     </svg>
                   </button>
+                  {props.onEdit && (
+                    <button
+                      type="button"
+                      aria-label={formatMessage(messages.edit, { name: item.name })}
+                      disabled={item.media_type === "image/gif"}
+                      onClick={() => editItem(item.id)}
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" stroke="currentColor" fill="none" strokeWidth="1.5" />
+                      </svg>
+                    </button>
+                  )}
                   <button
                     type="button"
                     aria-label={formatMessage(messages.remove, { name: item.name })}

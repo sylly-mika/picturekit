@@ -422,6 +422,8 @@ export const PICTUREKIT_CSS = `@layer theme, base, picturekit, components, utili
   :where(.pk-gallery :focus-visible) { outline: 2px solid var(--color-ring, light-dark(#171717, hsl(0 0% 70%))); outline-offset: 2px; }
   :where(.pk-gallery-empty) { margin: 0; color: var(--color-muted-foreground, light-dark(#737373, hsl(0 0% 64%))); }
   :where(.pk-gallery-error) { margin: 0; color: var(--color-destructive, #dc2626); }
+  :where(.pk-gallery-badge) { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; display: inline-flex; align-items: center; min-block-size: 24px; padding: 2px 8px; border: 1px solid var(--color-border, light-dark(#e4e4e7, #2e2e2e)); border-radius: var(--radius-sm, 4px); background: var(--color-card, light-dark(#ffffff, hsl(0 0% 10%))); color: var(--color-card-foreground, light-dark(#171717, hsl(0 0% 95%))); font-size: 12px; font-weight: 500; }
+  :where(.pk-gallery-badge[data-state="failed"]) { border-color: transparent; background: var(--color-destructive, #dc2626); color: var(--color-destructive-foreground, #ffffff); }
   :where(.pk-gallery [data-pk-grip]) { touch-action: none; cursor: grab; }
   :where(.pk-gallery [data-pk-dragging]) { opacity: 0.6; }
   :where(.pk-gallery-add) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 12px; }

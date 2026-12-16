@@ -162,6 +162,7 @@ defines none of them:
 - `--color-card`
 - `--color-card-foreground`
 - `--color-destructive`
+- `--color-destructive-foreground`: the text on a destructive fill, such as the failed badge.
 - `--color-foreground`
 - `--color-muted-foreground`
 - `--color-primary`
@@ -244,6 +245,7 @@ npm, `@sylly-mika/picturekit`:
 - `defaultGalleryMessages`: the gallery's English texts, as a starting point for overrides.
 - `galleryReducer`: the headless gallery state (grab, reorder, upload queue).
 - `moveId`: returns a copy of an id list with one id moved to a new index.
+- `usePendingRefresh`: asks the app again for each `pending` picture every `GALLERY_POLL_INTERVAL_MS` (3 s), at most `GALLERY_POLL_LIMIT` (40) times, so the gallery's processing badge clears.
 - Images, from the subpath `@sylly-mika/picturekit/images` (no `"use client"`,
   no React): `pickRendition`, `renditionSrcSet`.
 - Types: `PictureEditorProps`, `PictureRecord`, `PictureSettings`,

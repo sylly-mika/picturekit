@@ -10,5 +10,6 @@ export type { PictureGalleryProps } from "./PictureGallery.js";
 export { defaultPictureMessages } from "./messages.js";
 export type { GalleryItem, GalleryResult, GalleryState, GalleryUploadResult } from "./core/gallery.js";
 export { galleryReducer, moveId } from "./core/gallery.js";
+export { GALLERY_POLL_INTERVAL_MS, GALLERY_POLL_LIMIT, usePendingRefresh } from "./core/usePendingRefresh.js";
 export { defaultGalleryMessages, type GalleryMessages } from "./galleryMessages.js";
 export { usePicturekitStyles } from "./styles.js";

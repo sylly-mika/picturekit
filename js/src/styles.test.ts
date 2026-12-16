@@ -194,4 +194,13 @@ describe("the gallery style sheet", () => {
     expect(PICTUREKIT_CSS).toContain(":where(.pk-gallery [data-pk-grip]) { touch-action: none; cursor: grab; }");
     expect(PICTUREKIT_CSS).toContain(":where(.pk-gallery [data-pk-dragging]) { opacity: 0.6; }");
   });
+
+  it("places the processing badge in the top-end corner and fills the failed one", () => {
+    const badge = /:where\(\.pk-gallery-badge\) \{([^}]*)\}/.exec(PICTUREKIT_CSS)?.[1];
+    expect(badge).toContain("position: absolute");
+    expect(badge).toContain("inset-inline-end: 4px");
+    const failed = /:where\(\.pk-gallery-badge\[data-state="failed"\]\) \{([^}]*)\}/.exec(PICTUREKIT_CSS)?.[1];
+    expect(failed).toContain("background: var(--color-destructive, #dc2626)");
+    expect(failed).toContain("color: var(--color-destructive-foreground, #ffffff)");
+  });
 });

@@ -50,6 +50,8 @@ describe("package entry", () => {
       "DEFAULT_EDIT",
       "EDIT_SOURCE_POLL_INTERVAL_MS",
       "EDIT_SOURCE_POLL_LIMIT",
+      "GALLERY_POLL_INTERVAL_MS",
+      "GALLERY_POLL_LIMIT",
       "PREVIEW_MAX_SIDE",
       "PictureEditor",
       "PictureGallery",
@@ -65,6 +67,7 @@ describe("package entry", () => {
       "renderEdit",
       "toPatch",
       "useEditSource",
+      "usePendingRefresh",
       "usePicturekitStyles",
     ]);
   });

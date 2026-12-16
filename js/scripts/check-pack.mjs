@@ -19,6 +19,8 @@ const EXPORTS = [
   "DEFAULT_EDIT",
   "EDIT_SOURCE_POLL_INTERVAL_MS",
   "EDIT_SOURCE_POLL_LIMIT",
+  "GALLERY_POLL_INTERVAL_MS",
+  "GALLERY_POLL_LIMIT",
   "PREVIEW_MAX_SIDE",
   "PictureEditor",
   "PictureGallery",
@@ -34,6 +36,7 @@ const EXPORTS = [
   "renderEdit",
   "toPatch",
   "useEditSource",
+  "usePendingRefresh",
   "usePicturekitStyles",
 ];
 const IMAGES_EXPORTS = ["pickRendition", "renditionSrcSet"];
