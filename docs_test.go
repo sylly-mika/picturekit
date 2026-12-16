@@ -283,7 +283,7 @@ func TestReadmeDescribesTheV030Additions(t *testing.T) {
 		{"b", "The gallery's English text is `defaultGalleryMessages`, a flat object of keys. Pass `messages`, a `Partial<GalleryMessages>`, to replace any key; keys you leave out keep the English. Keep a key's `{name}` placeholders in your text: the gallery fills them in."},
 		{"c", "## Using the gallery"},
 		{"d", "## Masters"},
-		{"e", "`usePendingRefresh(items, refresh, onItem)` calls `refresh(id)` for each `pending` item every `GALLERY_POLL_INTERVAL_MS` (3000 ms), at most `GALLERY_POLL_LIMIT` (40) times"},
+		{"e", "`usePendingRefresh(items, refresh, onItem)` calls `refresh(id)` for each `pending` item `GALLERY_POLL_INTERVAL_MS` (3000 ms) after it starts and again 3000 ms after each answer, at most `GALLERY_POLL_LIMIT` (40) times"},
 		{"f", "caps a JPEG or PNG at 1920 px on its long edge (`DefaultMasterLongEdge`)"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
