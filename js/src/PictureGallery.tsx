@@ -59,6 +59,8 @@ async function settle(call: () => Promise<GalleryResult>): Promise<GalleryResult
 export function PictureGallery(props: PictureGalleryProps): ReactElement {
   usePicturekitStyles(props.nonce);
   const messages = mergeGalleryMessages(props.messages);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const addRef = useRef<HTMLButtonElement | null>(null);
   const upload = useGalleryUpload({
     items: props.items,
     canWrite: props.canWrite,
@@ -67,6 +69,8 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
     maxBytes: props.maxBytes,
     maxItems: props.maxItems,
     messages,
+    inputRef,
+    addRef,
   });
   const hintId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -356,11 +360,11 @@ export function PictureGallery(props: PictureGalleryProps): ReactElement {
         <div className="pk-gallery-add">
           {props.onUpload && (
             <>
-              <button type="button" className="pk-gallery-add-button" ref={upload.addRef} onClick={upload.openChooser}>
+              <button type="button" className="pk-gallery-add-button" ref={addRef} onClick={upload.openChooser}>
                 {messages.add}
               </button>
               <input
-                ref={upload.inputRef}
+                ref={inputRef}
                 type="file"
                 multiple
                 hidden

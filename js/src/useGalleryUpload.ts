@@ -11,11 +11,11 @@ export interface GalleryUploadOptions {
   maxBytes?: number;
   maxItems?: number;
   messages: GalleryMessages;
+  inputRef: RefObject<HTMLInputElement | null>;
+  addRef: RefObject<HTMLButtonElement | null>;
 }
 export interface GalleryNotice { key: number; text: string; retryName: string | null }
 export interface GalleryUpload {
-  inputRef: RefObject<HTMLInputElement | null>;
-  addRef: RefObject<HTMLButtonElement | null>;
   dropping: boolean;
   progress: string;
   notices: GalleryNotice[];
@@ -62,8 +62,6 @@ export function useGalleryUpload(options: GalleryUploadOptions): GalleryUpload {
   const sending = useRef(false);
   const run = useRef<Run | null>(null);
   const keys = useRef(0);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const addRef = useRef<HTMLButtonElement | null>(null);
   const [view, setView] = useState<{ done: number; total: number } | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [refusals, setRefusals] = useState(0);
@@ -189,11 +187,11 @@ export function useGalleryUpload(options: GalleryUploadOptions): GalleryUpload {
       setRefusals((n) => n + 1);
       return;
     }
-    inputRef.current?.click();
+    latest.current.inputRef.current?.click();
   }
 
   function onInputChange(): void {
-    const input = inputRef.current;
+    const input = latest.current.inputRef.current;
     if (input === null) return;
     const files = Array.from(input.files ?? []);
     input.value = "";
@@ -237,12 +235,10 @@ export function useGalleryUpload(options: GalleryUploadOptions): GalleryUpload {
     const file = notice.file;
     setNotices((prev) => prev.filter((item) => item.key !== key));
     enqueue([file], false);
-    addRef.current?.focus();
+    latest.current.addRef.current?.focus();
   }
 
   return {
-    inputRef,
-    addRef,
     dropping,
     progress: view === null ? "" : formatMessage(options.messages.progress, { done: view.done, total: view.total }),
     notices,
