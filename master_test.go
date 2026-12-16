@@ -269,7 +269,9 @@ func TestMakeMasterTurnsAJPEGUprightByItsOrientation(t *testing.T) {
 		c1, c2      color.NRGBA
 	}{
 		{"orientation 1", 1, 64, 32, image.Pt(16, 16), image.Pt(48, 16), red, blue},
+		{"orientation 5", 5, 32, 64, image.Pt(16, 12), image.Pt(16, 52), red, blue},
 		{"orientation 6", 6, 32, 64, image.Pt(16, 12), image.Pt(16, 52), red, blue},
+		{"orientation 7", 7, 32, 64, image.Pt(16, 12), image.Pt(16, 52), blue, red},
 		{"orientation 8", 8, 32, 64, image.Pt(16, 12), image.Pt(16, 52), blue, red},
 	}
 	for _, c := range cases {
